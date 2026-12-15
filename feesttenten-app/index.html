@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feesttenten Trainer — zwakke werkwoorden Duits</title>
+<style>
+  :root {
+    --bg: #1a2238;
+    --card: #ffffff;
+    --ink: #22304a;
+    --accent: #ff5d8f;
+    --accent2: #ffb347;
+    --good: #2fbf71;
+    --bad: #e5484d;
+    --tent: #4f7cff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Verdana, sans-serif;
+    background: linear-gradient(160deg, #1a2238 0%, #2c3e6b 100%);
+    min-height: 100vh;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 12px 48px;
+  }
+  h1 { color: #fff; font-size: 1.6rem; margin-bottom: 4px; text-align: center; }
+  .subtitle { color: #c8d4f0; margin-bottom: 20px; text-align: center; font-size: 0.95rem; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    max-width: 560px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+  .hidden { display: none; }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    transition: transform 0.08s, filter 0.15s;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #fff; font-weight: 600; width: 100%; font-size: 1.05rem; }
+  .btn-mode {
+    display: block; width: 100%; text-align: left;
+    background: #eef2ff; color: var(--ink);
+    border: 2px solid transparent; margin-top: 10px; padding: 14px 16px;
+  }
+  .btn-mode:hover { border-color: var(--tent); }
+  .btn-mode b { display: block; font-size: 1.02rem; }
+  .btn-mode span { font-size: 0.85rem; color: #5a6a8a; }
+  .scorebar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; font-weight: 600; color: #44547a; font-size: 0.95rem;
+  }
+  .streak { color: var(--accent2); }
+  .vraag { font-size: 1.15rem; margin-bottom: 6px; text-align: center; }
+  .vraag .werkwoord { color: var(--tent); font-weight: 700; }
+  .persoon { text-align: center; font-size: 0.95rem; color: #6a7a9a; margin-bottom: 18px; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt {
+    background: #eef2ff; border: 2px solid #d5ddf5; border-radius: 10px;
+    padding: 14px; font-size: 1.25rem; font-weight: 700; color: var(--ink);
+  }
+  .opt.correct { background: #d9f5e5; border-color: var(--good); color: var(--good); }
+  .opt.wrong { background: #fde3e4; border-color: var(--bad); color: var(--bad); }
+  .opt:disabled { cursor: default; }
+  input[type="text"] {
+    width: 100%; font: inherit; font-size: 1.2rem; text-align: center;
+    padding: 12px; border: 2px solid #d5ddf5; border-radius: 10px; margin-bottom: 12px;
+    color: var(--ink);
+  }
+  input[type="text"]:focus { outline: none; border-color: var(--tent); }
+  .feedback {
+    margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 0.95rem;
+    display: none;
+  }
+  .feedback.goed { display: block; background: #d9f5e5; color: #1c7a4a; }
+  .feedback.fout { display: block; background: #fde3e4; color: #a12a2e; }
+  .tent-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .tent-row label { width: 110px; font-size: 0.9rem; color: #6a7a9a; text-align: right; }
+  .tent-row input { margin: 0; font-size: 1.05rem; padding: 8px; }
+  .tent-row .goed { border-color: var(--good); background: #eafaf1; }
+  .tent-row .fout { border-color: var(--bad); background: #fdecec; }
+  .btn-check { background: var(--tent); color: #fff; width: 100%; font-weight: 600; }
+  /* Feesttent reference */
+  .feesttent {
+    margin: 0 auto 20px; width: fit-content; text-align: center;
+    background: #f4f7ff; border: 2px dashed #b9c6ee; border-radius: 14px; padding: 14px 20px;
+  }
+  .feesttent .rij { display: flex; justify-content: center; gap: 18px; font-weight: 700; }
+  .feesttent .top { color: var(--accent); font-size: 1.3rem; }
+  .feesttent .mid { color: var(--tent); font-size: 1.15rem; }
+  .feesttent .laag { color: #6a7a9a; }
+  .feesttent .labels { display: flex; justify-content: center; gap: 18px; font-size: 0.72rem; color: #8a97b5; font-weight: 400; margin-top: 2px; }
+  .feesttent .titel { font-size: 0.8rem; color: #8a97b5; margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+  .hint { font-size: 0.85rem; color: #8a97b5; text-align: center; margin-top: 14px; }
+  .einde { text-align: center; }
+  .einde .stats { font-size: 1.1rem; margin: 12px 0 18px; color: #44547a; }
+  .btn-secondary { background: #eef2ff; color: var(--ink); width: 100%; margin-top: 10px; font-weight: 600; }
+  .terug { background: none; color: #c8d4f0; font-size: 0.85rem; margin-top: 18px; text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<h1>🎪 Feesttenten Trainer</h1>
+<p class="subtitle">Oefen de uitgangen van zwakke werkwoorden in de present tense — mavo 2</p>
+
+<!-- STARTSCHERM -->
+<div class="card" id="scherm-start">
+  <div class="feesttent">
+    <div class="titel">De feesttent</div>
+    <div class="rij top">-st</div>
+    <div class="labels"><span>du</span></div>
+    <div class="rij mid"><span>-t</span><span>-en</span></div>
+    <div class="labels"><span>er/sie/es</span><span>wir</span></div>
+    <div class="rij laag"><span>-e</span><span>-t</span><span>-en</span></div>
+    <div class="labels"><span>ich</span><span>ihr</span><span>sie/Sie</span></div>
+  </div>
+  <p style="text-align:center; margin-bottom:8px; color:#44547a;">Kies een oefenvorm:</p>
+  <button class="btn-mode" data-mode="kies"><b>1 · Kies de punt van de tent</b><span>Zie persoon + werkwoord, kies de juiste uitgang</span></button>
+  <button class="btn-mode" data-mode="typ"><b>2 · Bouw de hele vorm</b><span>Typ de volledige vervoegde vorm (bijv. du spielt)</span></button>
+  <button class="btn-mode" data-mode="tent"><b>3 · De hele feesttent</b><span>Vul alle zes personen van één werkwoord in</span></button>
+</div>
+
+<!-- OEFENSCHERM -->
+<div class="card hidden" id="scherm-oefen">
+  <div class="scorebar">
+    <span id="score">Score: 0</span>
+    <span class="streak" id="streak"></span>
+    <span id="teller">1/10</span>
+  </div>
+  <div id="oefen-inhoud"></div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<!-- EINDSCHERM -->
+<div class="card hidden einde" id="scherm-eind">
+  <h2 style="margin-bottom:6px;">🎉 Goed geoefend!</h2>
+  <div class="stats" id="eindstats"></div>
+  <button class="btn-primary" id="btn-opnieuw">Opnieuw oefenen</button>
+  <button class="btn-secondary" id="btn-menu">Terug naar menu</button>
+</div>
+
+<button class="terug hidden" id="btn-terug">← terug naar menu</button>
+
+<script>
+const PERSONEN = ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"];
+
+const WERKWOORDEN = [
+  { inf: "machen",   stam: "mach",   translation: "maken" },
+  { inf: "wohnen",   stam: "wohn",   translation: "wonen" },
+  { inf: "lernen",   stam: "lern",   translation: "leren" },
+  { inf: "spielen",  stam: "spiel",  translation: "spelen" },
+  { inf: "kaufen",   stam: "kauf",   translation: "kopen" },
+  { inf: "hören",    stam: "hör",    translation: "horen" },
+  { inf: "tanzen",   stam: "tanz",   translation: "dansen" },
+  { inf: "singen",   stam: "sing",   translation: "zingen" },
+  { inf: "fragen",   stam: "frag",   translation: "vragen" },
+  { inf: "antworten",stam: "antwort",translation: "antwoorden" },
+  { inf: "arbeiten", stam: "arbeit", translation: "werken" },
+  { inf: "reisen",   stam: "reis",   translation: "reizen" },
+  { inf: "warten",   stam: "wart",   translation: "wachten" },
+  { inf: "kochen",   stam: "koch",   translation: "koken" },
+  { inf: "lachen",   stam: "lach",   translation: "lachen" },
+  { inf: "suchen",   stam: "such",   translation: "zoeken" },
+  { inf: "öffnen",   stam: "öffn",   translation: "openen" },
+  { inf: "lieben",   stam: "lieb",   translation: "houden van" },
+  { inf: "sagen",    stam: "sag",    translation: "zeggen" }
+];
+
+const UITGANGEN = ["-e", "-st", "-t", "-en", "-t", "-en"]; // per persoon index
+
+function vorm(ww, p) { return ww.stam + UITGANGEN[p]; }
+
+let mode = null;
+let vragen = [];
+let huidig = 0;
+let score = 0;
+let streak = 0;
+let goedCount = 0;
+
+const $ = id => document.getElementById(id);
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function maakVragen() {
+  const pool = shuffle(WERKWOORDEN);
+  vragen = [];
+  if (mode === "tent") {
+    for (let i = 0; i < 5; i++) vragen.push({ ww: pool[i], type: "tent" });
+  } else {
+    for (let i = 0; i < 10; i++) {
+      const ww = pool[i % pool.length];
+      const p = Math.floor(Math.random() * 6);
+      vragen.push({ ww, p, type: mode });
+    }
+  }
+  huidig = 0; score = 0; streak = 0; goedCount = 0;
+}
+
+function toonScherm(id) {
+  ["scherm-start", "scherm-oefen", "scherm-eind"].forEach(s => $(s).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  $("btn-terug").classList.toggle("hidden", id === "scherm-start");
+}
+
+function updateScorebar() {
+  $("score").textContent = "Score: " + score;
+  $("streak").textContent = streak >= 2 ? "🔥 " + streak + " op rij" : "";
+  $("teller").textContent = Math.min(huidig + 1, vragen.length) + "/" + vragen.length;
+}
+
+function feedback(goed, tekst) {
+  const f = $("feedback");
+  f.className = "feedback " + (goed ? "goed" : "fout");
+  f.textContent = tekst;
+}
+
+function volgende() {
+  huidig++;
+  if (huidig >= vragen.length) {
+    $("eindstats").innerHTML =
+      "Je hebt <b>" + goedCount + " van de " + vragen.length + "</b> vragen goed.<br>" +
+      "Eindscore: <b>" + score + " punten</b>";
+    toonScherm("scherm-eind");
+  } else {
+    renderVraag();
+  }
+}
+
+function renderVraag() {
+  updateScorebar();
+  $("feedback").className = "feedback";
+  const v = vragen[huidig];
+  const inhoud = $("oefen-inhoud");
+
+  if (v.type === "kies") {
+    const juiste = UITGANGEN[v.p];
+    const foute = shuffle(UITGANGEN.filter(u => u !== juiste)).slice(0, 3);
+    const opties = shuffle([juiste, ...foute]);
+    inhoud.innerHTML =
+      '<div class="vraag">Welk eind krijgt <span class="werkwoord">' + v.ww.inf + "</span> (" + v.ww.translation + ")?</div>" +
+      '<div class="persoon">persoon: <b>' + PERSONEN[v.p] + "</b></div>" +
+      '<div class="options">' + opties.map(o =>
+        '<button class="opt" data-u="' + o + '">' + o + "</button>").join("") + "</div>";
+    inhoud.querySelectorAll(".opt").forEach(btn => {
+      btn.onclick = () => {
+        const goed = btn.dataset.u === juiste;
+        inhoud.querySelectorAll(".opt").forEach(b => {
+          b.disabled = true;
+          if (b.dataset.u === juiste) b.classList.add("correct");
+          else if (b === btn) b.classList.add("wrong");
+        });
+        if (goed) {
+          score += 10 + Math.min(streak, 5) * 2; streak++; goedCount++;
+          feedback(true, "✅ Juist! " + PERSONEN[v.p] + " " + v.ww.stam + " → <b>" + vorm(v.ww, v.p) + "</b>");
+        } else {
+          streak = 0;
+          feedback(false, "❌ Jammer. " + PERSONEN[v.p] + " " + v.ww.inf + " is <b>" + vorm(v.ww, v.p) + "</b> (eind " + juiste + ").");
+        }
+        updateScorebar();
+        setTimeout(volgende, 1800);
+      };
+    });
+  }
+
+  if (v.type === "typ") {
+    const ant = vorm(v.ww, v.p);
+    inhoud.innerHTML =
+      '<div class="vraag">Vervoeg <span class="werkwoord">' + v.ww.inf + "</span> (" + v.ww.translation + ")</div>" +
+      '<div class="persoon">persoon: <b>' + PERSONEN[v.p] + "</b></div>" +
+      '<input type="text" id="invoer" placeholder="bijv. " + v.ww.stam + "..." autocomplete="off">' +
+      '<button class="btn-check" id="btn-check">Controleer</button>';
+    const check = () => {
+      const val = $("invoer").value.trim().toLowerCase();
+      const goed = val === ant;
+      if (goed) {
+        score += 10 + Math.min(streak, 5) * 2; streak++; goedCount++;
+        feedback(true, "✅ Juist! <b>" + ant + "</b>");
+      } else {
+        streak = 0;
+        feedback(false, "❌ Het juiste antwoord is <b>" + ant + "</b>. (" + PERSONEN[v.p] + " krijgt eind " + UITGANGEN[v.p] + ")");
+      }
+      $("invoer").disabled = true;
+      $("btn-check").disabled = true;
+      updateScorebar();
+      setTimeout(volgende, 2000);
+    };
+    $("btn-check").onclick = check;
+    $("invoer").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    $("invoer").focus();
+  }
+
+  if (v.type === "tent") {
+    inhoud.innerHTML =
+      '<div class="vraag">Vul de hele feesttent in voor <span class="werkwoord">' + v.ww.inf + "</span> (" + v.ww.translation + ")</div>" +
+      '<div class="persoon">stam: <b>' + v.ww.stam + "</b></div>" +
+      PERSONEN.map((p, i) =>
+        '<div class="tent-row"><label>' + p + '</label><input type="text" data-p="' + i + '" autocomplete="off"></div>').join("") +
+      '<button class="btn-check" id="btn-check" style="margin-top:10px;">Controleer</button>';
+    $("btn-check").onclick = () => {
+      let allesGoed = true;
+      inhoud.querySelectorAll("input").forEach(inp => {
+        const p = parseInt(inp.dataset.p, 10);
+        const goed = inp.value.trim().toLowerCase() === vorm(v.ww, p);
+        inp.disabled = true;
+        inp.parentElement.querySelector("input").classList.add(goed ? "goed" : "fout");
+        if (!goed) allesGoed = false;
+      });
+      if (allesGoed) {
+        score += 30 + Math.min(streak, 5) * 5; streak++; goedCount++;
+        feedback(true, "🎪✅ Perfect! Een complete feesttent!");
+      } else {
+        streak = 0;
+        const lijst = PERSONEN.map((p, i) => p + " " + vorm(v.ww, i)).join(" · ");
+        feedback(false, "❌ Nog niet helemaal. De juiste tent: <b>" + lijst + "</b>");
+      }
+      $("btn-check").disabled = true;
+      updateScorebar();
+      setTimeout(volgende, 2600);
+    };
+  }
+}
+
+document.querySelectorAll(".btn-mode").forEach(b => {
+  b.onclick = () => { mode = b.dataset.mode; maakVragen(); toonScherm("scherm-oefen"); renderVraag(); };
+});
+$("btn-opnieuw").onclick = () => { maakVragen(); toonScherm("scherm-oefen"); renderVraag(); };
+$("btn-menu").onclick = () => toonScherm("scherm-start");
+$("btn-terug").onclick = () => toonScherm("scherm-start");
+</script>
+</body>
+</html>
