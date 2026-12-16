@@ -94,16 +94,29 @@
   .terug { background: none; color: #555; font-size: 0.85rem; margin-top: 18px; text-decoration: underline; }
   .menu-klein { display: flex; gap: 10px; margin-top: 14px; }
   .menu-klein button { flex: 1; background: #fff; border: 2px solid #d8d2c4; color: var(--ink); font-weight: 600; font-size: 0.9rem; }
+  body.donker { background: linear-gradient(165deg, #000 0%, #000 35%, #b00000 70%, #b8860b 100%); }
+  body.donker h1 { color: var(--goud); text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+  body.donker .subtitle { color: #f2f2f2; }
+  body.donker .terug { color: #f2f2f2; }
+  .btn-binnenkort { background: #fff; color: #999; border: 2px dashed #d8d2c4; width: 100%; margin-top: 10px; font-weight: 600; cursor: default; font-size: 0.95rem; }
 </style>
 </head>
-<body>
+<body class="donker">
 <div class="vlag"></div>
 
-<h1>⛺ Tenten Trainer</h1>
-<p class="subtitle">Feesttent &amp; eettent — zwakke werkwoorden Duits, mavo 2</p>
+<h1>🇩🇪 Duits Trainer</h1>
+<p class="subtitle">Grammatica-oefeningen voor mavo 2</p>
+
+<!-- INHOUDSPAGINA -->
+<div class="card" id="scherm-home">
+  <p style="text-align:center; margin-bottom:6px; color:#555;">Kies een onderwerp:</p>
+  <button class="btn-regel btn-feest" id="btn-ww" style="margin-top:0;">⛺ Zwakke werkwoorden — feesttent &amp; eettent</button>
+  <button class="btn-binnenkort" disabled>📖 Lidwoorden (der / die / das) — binnenkort</button>
+  <button class="btn-binnenkort" disabled>👤 Bezittelijke voornaamwoorden — binnenkort</button>
+</div>
 
 <!-- STARTSCHERM: kies regel -->
-<div class="card" id="scherm-regel">
+<div class="card hidden" id="scherm-regel">
   <p style="text-align:center; margin-bottom:6px; color:#555;">Welke regel wil je oefenen?</p>
   <button class="btn-regel btn-feest" data-regel="feest">🎉 Feesttent<br><small>stam + -e -st -t -en -t -en</small></button>
   <button class="btn-regel btn-eet" data-regel="eet" style="margin-top:10px;">🍽️ Eettent<br><small>extra -e bij du/er/ihr (stam eindigt op -t, -d of medeklinker+m/n)</small></button>
@@ -206,12 +219,12 @@ const ZINNEN = [
   { z: "___ wir heute?", ww: vind("arbeiten"), p: 3, nl: "Werken wij vandaag?" },
   { z: "Er ___ seine Oma.", ww: vind("lieben"), p: 2, nl: "Hij houdt van zijn oma." },
   { z: "___ du das Spiel?", ww: vind("spielen"), p: 1, nl: "Speel jij het spel?" },
-  { z: "___ Sie ein Wasser?", ww: vind("kaufen"), p: 5, nl: "Koopt u een water?" },
+  { z: "___ Sie eine Cola?", ww: vind("kaufen"), p: 5, nl: "Koopt u een cola?" },
   { z: "___ ihr in der Pause Fußball?", ww: vind("spielen"), p: 4, nl: "Spelen jullie in de pauze voetbal?" },
   { z: "___ er Comics?", ww: vind("suchen"), p: 2, nl: "Zoekt hij stripboeken?" },
   { z: "___ wir jetzt?", ww: vind("warten"), p: 3, nl: "Wachten wij nu?" },
   { z: "___ du das?", ww: vind("brauchen"), p: 1, nl: "Heb jij dat nodig?" },
-  { z: "___ du gern?", ww: vind("rechnen"), p: 1, nl: "Reken jij graag?" },
+  { z: "___ du in Mathe?", ww: vind("rechnen"), p: 1, nl: "Reken jij bij wiskunde?" },
   { z: "___ ihr zeichnen?", ww: vind("zeichnen"), p: 4, nl: "Tekenen jullie graag?" },
   { z: "___ du Freunde?", ww: vind("besuchen"), p: 1, nl: "Bezoek jij vrienden?" }
 ];
@@ -273,9 +286,10 @@ function maakVragen(lijst) {
 function toonScherm(id) {
   if (timer) { clearTimeout(timer); timer = null; }
   $("btn-volgende").classList.remove("zichtbaar");
-  ["scherm-regel", "scherm-vorm", "scherm-oefen", "scherm-eind"].forEach(s => $(s).classList.add("hidden"));
+  ["scherm-home", "scherm-regel", "scherm-vorm", "scherm-oefen", "scherm-eind"].forEach(s => $(s).classList.add("hidden"));
   $(id).classList.remove("hidden");
-  $("btn-terug").classList.toggle("hidden", id === "scherm-regel");
+  document.body.classList.toggle("donker", id === "scherm-home" || id === "scherm-regel");
+  $("btn-terug").classList.toggle("hidden", id === "scherm-home");
 }
 
 function tentHTML(type) {
@@ -364,11 +378,7 @@ function bijAntwoord(goed, v, tekstGoed, tekstFout, foutTekst) {
 function fouteOpties(ww, p, juiste) {
   const set = new Set();
   set.add(ww.stam + UITGANGEN_FEEST[p]); // valkuil: vorm zonder extra e / met -st bij sis-stam
-  PERSONEN.forEach((_, i) => set.add(vorm(ww, i)));
-  for (const d of shuffle(pool())) {
-    if (set.size >= 8) break;
-    PERSONEN.forEach((_, i) => set.add(vorm(d, i)));
-  }
+  PERSONEN.forEach((_, i) => set.add(vorm(ww, i))); // alleen andere vormen van hetzelfde werkwoord
   return shuffle([...set].filter(f => f !== juiste)).slice(0, 3);
 }
 
@@ -401,8 +411,7 @@ function renderVraag() {
   if (v.type === "typ") {
     const ant = vorm(v.ww, v.p);
     inhoud.innerHTML =
-      '<div class="vraag">Vervoeg <span class="werkwoord">' + v.ww.inf + "</span> (" + v.ww.nl + ")</div>" +
-      '<div class="persoon">persoon: <b>' + PERSONEN[v.p] + "</b> — typ alleen het hele werkwoord, bijv. machst</div>" +
+      '<div class="vraag">Vervoeg <span class="werkwoord">' + v.ww.inf + "</span> (" + v.ww.nl + ") — <b>" + PERSONEN[v.p] + "</b></div>" +
       '<input type="text" id="invoer" placeholder="bijv. machst" autocomplete="off">' +
       '<div class="umlaut-rij"><button type="button" data-char="ä">ä</button><button type="button" data-char="ö">ö</button><button type="button" data-char="ü">ü</button><button type="button" data-char="ß">ß</button></div>' +
       '<button class="btn-check" id="btn-check">Controleer</button>';
@@ -488,7 +497,7 @@ function renderVraag() {
     const zinCorrect = v.zin.z.replace("___", "<b>" + juiste + "</b>");
     inhoud.innerHTML =
       '<div class="zin">' + v.zin.z.replace("___", '<span class="gat">___</span>') + "</div>" +
-      '<div class="persoon">' + v.zin.nl + " (" + ww.inf + ")</div>" +
+      '<div class="persoon">' + v.zin.nl + "</div>" +
       '<div class="options">' + opties.map(o => '<button class="opt" data-u="' + o + '">' + o + "</button>").join("") + "</div>";
     inhoud.querySelectorAll(".opt").forEach(btn => {
       btn.onclick = () => {
@@ -517,6 +526,7 @@ document.querySelectorAll("#scherm-regel button[data-regel]").forEach(b => {
 document.querySelectorAll("#scherm-vorm .btn-mode").forEach(b => {
   b.onclick = () => { mode = b.dataset.mode; maakVragen(); toonScherm("scherm-oefen"); renderVraag(); };
 });
+$("btn-ww").onclick = () => toonScherm("scherm-regel");
 $("btn-wissel-regel").onclick = () => toonScherm("scherm-regel");
 $("btn-volgende").onclick = volgende;
 $("btn-opnieuw").onclick = () => { maakVragen(); toonScherm("scherm-oefen"); renderVraag(); };
@@ -526,8 +536,8 @@ $("btn-fouten").onclick = () => {
   toonScherm("scherm-oefen");
   renderVraag();
 };
-$("btn-menu").onclick = () => toonScherm("scherm-regel");
-$("btn-terug").onclick = () => toonScherm("scherm-regel");
+$("btn-menu").onclick = () => toonScherm("scherm-home");
+$("btn-terug").onclick = () => toonScherm("scherm-home");
 
 $("voorbeeld-tent").innerHTML = tentHTML("feest");
 $("voorbeeld-notitie").textContent = tentNotitie("feest");
