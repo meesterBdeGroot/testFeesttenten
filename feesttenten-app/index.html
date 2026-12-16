@@ -110,7 +110,7 @@
 <!-- INHOUDSPAGINA -->
 <div class="card" id="scherm-home">
   <p style="text-align:center; margin-bottom:6px; color:#555;">Kies een onderwerp:</p>
-  <button class="btn-regel btn-feest" id="btn-ww" style="margin-top:0;">⛺ Zwakke werkwoorden — feesttent &amp; eettent</button>
+  <button class="btn-regel btn-feest" id="btn-ww" style="margin-top:0;">⛺ Zwakke werkwoorden — feesttenten &amp; eettenten</button>
   <button class="btn-binnenkort" disabled>📖 Lidwoorden (der / die / das) — binnenkort</button>
   <button class="btn-binnenkort" disabled>👤 Bezittelijke voornaamwoorden — binnenkort</button>
 </div>
@@ -118,8 +118,8 @@
 <!-- STARTSCHERM: kies regel -->
 <div class="card hidden" id="scherm-regel">
   <p style="text-align:center; margin-bottom:6px; color:#555;">Welke regel wil je oefenen?</p>
-  <button class="btn-regel btn-feest" data-regel="feest">🎉 Feesttent<br><small>stam + -e -st -t -en -t -en</small></button>
-  <button class="btn-regel btn-eet" data-regel="eet" style="margin-top:10px;">🍽️ Eettent<br><small>extra -e bij du/er/ihr (stam eindigt op -t, -d of medeklinker+m/n)</small></button>
+  <button class="btn-regel btn-feest" data-regel="feest">🎉 Feesttenten<br><small>stam + -e -st -t -en -t -en</small></button>
+  <button class="btn-regel btn-eet" data-regel="eet" style="margin-top:10px;">🍽️ Eettenten<br><small>extra -e bij du/er/ihr (stam eindigt op -t, -d of medeklinker+m/n)</small></button>
   <button class="btn-regel btn-beide" data-regel="beide" style="margin-top:10px;">🎪 Beide tenten door elkaar</button>
   <div class="tentwrap" id="voorbeeld-tent" style="margin-top:18px;"></div>
   <div class="tentnotitie" id="voorbeeld-notitie"></div>
@@ -293,7 +293,9 @@ function toonScherm(id) {
 }
 
 function tentHTML(type) {
-  const u = (type === "eet" ? UITGANGEN_EET : UITGANGEN_FEEST).map(x => "-" + x);
+  const u = type === "eet"
+    ? ["-e", "-(e)(s)t", "-(e)t", "-en", "-(e)t", "-en"]
+    : UITGANGEN_FEEST.map(x => "-" + x);
   const kleur = type === "eet" ? "goud" : "rood";
   const pos = [
     [20, 50, 1], [46, 36, 2], [46, 64, 3], [80, 20, 0], [80, 50, 4], [80, 80, 5]
@@ -305,8 +307,8 @@ function tentHTML(type) {
 }
 
 function tentNotitie(type) {
-  if (type === "eet") return "🍽️ Eettent: extra -e bij du, er/sie/es en ihr — de stam eindigt op -t, -d of medeklinker + m/n (öffnet, rechnet, atmet).";
-  return "🎉 Feesttent — let op: stam op -s, -z of -ß? Dan krijgt du alleen -t: du tanzt, du reist.";
+  if (type === "eet") return "🍽️ Eettenten: extra -e bij du, er/sie/es en ihr — de stam eindigt op -t, -d, -s, -ss, -z, -ß of -x (du arbeitest, er antwortet, ihr öffnet). Bij du: -(e)(s)t, bij er/sie/es en ihr: -(e)t.";
+  return "🎉 Feesttenten — let op: stam op -s, -z of -ß? Dan krijgt du alleen -t: du tanzt, du reist.";
 }
 
 function updateScorebar() {
@@ -361,6 +363,16 @@ function markeerKiesOpties(inhoud, juiste, btn) {
   });
 }
 
+function tipVoor(ww, p) {
+  const juiste = vorm(ww, p);
+  if (ww.type === "feest" && p === 1 && sisStam(ww.stam))
+    return "💡 Tip: " + ww.inf + " eindigt op een s-klank (-s/-z/-ß), dan krijgt du +t in plaats van +st → " + juiste;
+  if (ww.type === "eet" && (p === 1 || p === 2 || p === 4))
+    return "💡 Tip: de stam eindigt op -t/-d (of medeklinker+m/n), dus extra -e: bij " + PERSONEN[p] + " is de uitgang -(e)" + (p === 1 ? "(s)t" : "t") + " → " + juiste;
+  const u = ww.type === "eet" ? UITGANGEN_EET : UITGANGEN_FEEST;
+  return "💡 Tip: de uitgang bij " + PERSONEN[p] + " is -" + u[p] + " → " + juiste;
+}
+
 function bijAntwoord(goed, v, tekstGoed, tekstFout, foutTekst) {
   if (goed) {
     score += 10 + Math.min(streak, 5) * 2; streak++; goedCount++;
@@ -369,7 +381,9 @@ function bijAntwoord(goed, v, tekstGoed, tekstFout, foutTekst) {
     streak = 0;
     foutGemaakt.push(foutTekst);
     foutVragen.push(v);
-    feedback(false, tekstFout);
+    const ww = v.ww || (v.zin && v.zin.ww);
+    const p = v.p !== undefined ? v.p : (v.zin && v.zin.p);
+    feedback(false, tekstFout + (ww !== undefined && p !== undefined ? "<br>" + tipVoor(ww, p) : ""));
   }
   updateScorebar();
   toonVolgende();
@@ -480,7 +494,10 @@ function renderVraag() {
         const lijst = PERSONEN.map((p, i) => p + " " + vorm(v.ww, i)).join(" · ");
         foutGemaakt.push(v.ww.inf + " (hele tent): " + lijst);
         foutVragen.push(v);
-        feedback(false, "❌ Nog niet helemaal. De juiste tent: <b>" + lijst + "</b>");
+        const tip = v.ww.type === "eet"
+          ? "💡 Tip: extra -e bij du, er/sie/es en ihr: du -(e)(s)t, er/sie/es -(e)t, ihr -(e)t."
+          : "💡 Tip: feesttenten-uitgangen -e, -st, -t, -en, -t, -en — let op: bij een s-klank (-s/-z/-ß) krijgt du +t (du tanzt).";
+        feedback(false, "❌ Nog niet helemaal. De juiste tent: <b>" + lijst + "</b><br>" + tip);
       }
       $("btn-check").disabled = true;
       updateScorebar();
