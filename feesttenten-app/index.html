@@ -131,7 +131,7 @@
   <button class="btn-mode" data-mode="kies"><b>1 · Kies de juiste vorm</b><span>Zie persoon + werkwoord, kies het hele vervoegde woord</span></button>
   <button class="btn-mode" data-mode="typ"><b>2 · Bouw de hele vorm</b><span>Typ het hele werkwoord (bijv. machst)</span></button>
   <button class="btn-mode" data-mode="tent"><b>3 · De hele tent</b><span>Vul alle zes personen van één werkwoord in</span></button>
-  <button class="btn-mode" data-mode="zin"><b>4 · Zin met een gat</b><span>Duitse zin (A1-A2) met gat: kies het juiste werkwoord in de juiste vorm</span></button>
+  <button class="btn-mode" data-mode="zin"><b>4 · Zin met een gat</b><span>Duitse zin (A1-A2) met gat: typ het werkwoord in de juiste vorm</span></button>
   <div class="menu-klein">
     <button id="btn-wissel-regel">← andere regel</button>
   </div>
@@ -509,23 +509,40 @@ function renderVraag() {
 
   if (v.type === "zin") {
     const ww = v.zin.ww;
-    const juiste = vorm(ww, v.zin.p);
-    const opties = shuffle([juiste, ...fouteOpties(ww, v.zin.p, juiste)]);
-    const zinCorrect = v.zin.z.replace("___", "<b>" + juiste + "</b>");
+    const ant = vorm(ww, v.zin.p);
+    const zinCorrect = v.zin.z.replace("___", "<b>" + ant + "</b>");
     inhoud.innerHTML =
       '<div class="zin">' + v.zin.z.replace("___", '<span class="gat">___</span>') + "</div>" +
       '<div class="persoon">' + v.zin.nl + "</div>" +
-      '<div class="options">' + opties.map(o => '<button class="opt" data-u="' + o + '">' + o + "</button>").join("") + "</div>";
-    inhoud.querySelectorAll(".opt").forEach(btn => {
-      btn.onclick = () => {
-        const goed = btn.dataset.u === juiste;
-        markeerKiesOpties(inhoud, juiste, btn);
-        bijAntwoord(goed, v,
-          "✅ Juist! " + zinCorrect + " — " + v.zin.nl,
-          "❌ Jammer. De juiste zin is: " + zinCorrect + " — " + v.zin.nl,
-          v.zin.z.replace("___", "___") + " → " + juiste + " (" + v.zin.nl + ")");
+      '<input type="text" id="invoer" placeholder="vul het werkwoord in" autocomplete="off">' +
+      '<div class="umlaut-rij"><button type="button" data-char="ä">ä</button><button type="button" data-char="ö">ö</button><button type="button" data-char="ü">ü</button><button type="button" data-char="ß">ß</button></div>' +
+      '<button class="btn-check" id="btn-check">Controleer</button>';
+    const invoer = $("invoer");
+    invoer.addEventListener("focus", () => { laatsteInput = invoer; });
+    inhoud.querySelectorAll(".umlaut-rij button").forEach(b => {
+      b.onclick = () => {
+        if (!laatsteInput) laatsteInput = invoer;
+        const s = laatsteInput.selectionStart || laatsteInput.value.length;
+        const e = laatsteInput.selectionEnd || s;
+        laatsteInput.value = laatsteInput.value.slice(0, s) + b.dataset.char + laatsteInput.value.slice(e);
+        laatsteInput.focus();
+        laatsteInput.selectionStart = laatsteInput.selectionEnd = s + 1;
       };
     });
+    const check = () => {
+      let val = invoer.value.trim().toLowerCase();
+      val = val.replace(/^(ich|du|er|sie|es|wir|ihr)\s+/i, "");
+      const goed = val === ant;
+      bijAntwoord(goed, v,
+        "✅ Juist! " + zinCorrect + " — " + v.zin.nl,
+        "❌ Jammer. De juiste zin is: " + zinCorrect + " — " + v.zin.nl,
+        v.zin.z + " → " + ant + " (" + v.zin.nl + ")");
+      invoer.disabled = true;
+      $("btn-check").disabled = true;
+    };
+    $("btn-check").onclick = check;
+    invoer.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    invoer.focus();
   }
 }
 
