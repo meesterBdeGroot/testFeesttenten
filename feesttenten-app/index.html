@@ -99,6 +99,14 @@
   body.donker .subtitle { color: #f2f2f2; }
   body.donker .terug { color: #f2f2f2; }
   .btn-binnenkort { background: #fff; color: #999; border: 2px dashed #d8d2c4; width: 100%; margin-top: 10px; font-weight: 600; cursor: default; font-size: 0.95rem; }
+  .tekst { font-size: 1.08rem; line-height: 2.4; margin-bottom: 12px; }
+  .tekstTitel { text-align: center; font-weight: 700; margin-bottom: 8px; }
+  .gatinput { display: inline-block; width: 120px; font: inherit; font-size: 1rem; text-align: center; padding: 4px 6px; border: 2px solid #d8d2c4; border-radius: 8px; margin: 0 2px; vertical-align: middle; }
+  .gatinput.goed { border-color: var(--goed); background: #eafaf1; }
+  .gatinput.fout { border-color: var(--fout); background: #fdecec; }
+  .bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; }
+  .bank span { background: #fff; border: 2px solid #d8d2c4; border-radius: 20px; padding: 3px 12px; font-size: 0.88rem; font-weight: 600; }
+  .bankTitel { text-align: center; font-size: 0.8rem; color: #666; margin-bottom: 4px; }
 </style>
 </head>
 <body class="donker">
@@ -132,6 +140,7 @@
   <button class="btn-mode" data-mode="typ"><b>2 · Bouw de hele vorm</b><span>Typ het hele werkwoord (bijv. machst)</span></button>
   <button class="btn-mode" data-mode="tent"><b>3 · De hele tent</b><span>Vul alle zes personen van één werkwoord in</span></button>
   <button class="btn-mode" data-mode="zin"><b>4 · Zin met een gat</b><span>Duitse zin (A1-A2) met gat: typ het werkwoord in de juiste vorm</span></button>
+  <button class="btn-mode" data-mode="tekst"><b>5 · Authentieke tekst (A1)</b><span>Lees een echte A1-tekst en vul de gaten in met de juiste vorm</span></button>
   <div class="menu-klein">
     <button id="btn-wissel-regel">← andere regel</button>
   </div>
@@ -183,6 +192,7 @@ const WERKWOORDEN = [
   { inf: "reisen",    stam: "reis",    nl: "reizen",         type: "feest" },
   { inf: "brauchen",  stam: "brauch",  nl: "nodig hebben",   type: "feest" },
   { inf: "besuchen",  stam: "besuch",  nl: "bezoeken",       type: "feest" },
+  { inf: "kommen",    stam: "komm",    nl: "komen",          type: "feest" },
   { inf: "zeichnen",  stam: "zeichn",  nl: "tekenen",        type: "eet" },
   { inf: "kosten",    stam: "kost",    nl: "kosten",         type: "eet" },
   { inf: "finden",    stam: "find",    nl: "vinden",         type: "eet" },
@@ -227,6 +237,34 @@ const ZINNEN = [
   { z: "___ du in Mathe?", ww: vind("rechnen"), p: 1, nl: "Reken jij bij wiskunde?" },
   { z: "___ ihr zeichnen?", ww: vind("zeichnen"), p: 4, nl: "Tekenen jullie graag?" },
   { z: "___ du Freunde?", ww: vind("besuchen"), p: 1, nl: "Bezoek jij vrienden?" }
+];
+
+const TEKSTEN = [
+  {
+    titel: "E-mail van Lena (A1)",
+    tekst: "Hallo! Ich ___ aus München und ___ in Köln. Ich bin 13 Jahre alt. Jeden Tag ___ ich Fußball mit meinen Freunden. Am Wochenende ___ ich gern Musik. Mein Bruder ___ oft Pizza — das schmeckt gut! Was ___ du gern? Schreib mir bitte! Deine Lena",
+    gaps: [
+      { ww: vind("kommen"), p: 0 },
+      { ww: vind("wohnen"), p: 2 },
+      { ww: vind("spielen"), p: 0 },
+      { ww: vind("hören"), p: 0 },
+      { ww: vind("kochen"), p: 2 },
+      { ww: vind("machen"), p: 1 }
+    ],
+    bank: ["kommen", "wohnen", "spielen", "hören", "kochen", "machen", "tanzen", "lernen"]
+  },
+  {
+    titel: "Mein Schultag (A1)",
+    tekst: "In der Schule ___ ich Deutsch und Englisch. In der Pause ___ ich mit Freunden Basketball. Nach der Schule ___ ich Sport. Abends ___ ich gern Comics. Und du? Was ___ du nach der Schule?",
+    gaps: [
+      { ww: vind("lernen"), p: 0 },
+      { ww: vind("spielen"), p: 0 },
+      { ww: vind("machen"), p: 0 },
+      { ww: vind("zeichnen"), p: 0 },
+      { ww: vind("machen"), p: 1 }
+    ],
+    bank: ["lernen", "spielen", "machen", "zeichnen", "hören", "wohnen", "sagen", "fragen"]
+  }
 ];
 
 // stam eindigt op -s, -ß of -z? dan krijgt du alleen -t (du tanzt, du reist)
@@ -274,6 +312,8 @@ function maakVragen(lijst) {
       for (let i = 0; i < 5; i++) vragen.push({ ww: p[i % p.length], type: "tent" });
     } else if (mode === "zin") {
       for (const z of shuffle(ZINNEN).slice(0, 10)) vragen.push({ zin: z, type: "zin" });
+    } else if (mode === "tekst") {
+      for (const t of shuffle(TEKSTEN)) vragen.push({ tekst: t, type: "tekst" });
     } else {
       for (let i = 0; i < 10; i++) {
         vragen.push({ ww: p[i % p.length], p: Math.floor(Math.random() * 6), type: mode });
@@ -543,6 +583,61 @@ function renderVraag() {
     $("btn-check").onclick = check;
     invoer.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
     invoer.focus();
+  }
+
+  if (v.type === "tekst") {
+    const t = v.tekst;
+    const delen = t.tekst.split("___");
+    const metGaten = delen.map((d, i) =>
+      d + (i < t.gaps.length ? '<input type="text" class="gatinput" data-g="' + i + '" autocomplete="off">' : "")).join("");
+    const correctTekst = delen.map((d, i) =>
+      d + (i < t.gaps.length ? "<b>" + vorm(t.gaps[i].ww, t.gaps[i].p) + "</b>" : "")).join("");
+    inhoud.innerHTML =
+      '<div class="tekstTitel">📧 ' + t.titel + "</div>" +
+      '<div class="tekst">' + metGaten + "</div>" +
+      '<div class="bankTitel">Woordenbank (hele werkwoorden):</div>' +
+      '<div class="bank">' + t.bank.map(b => "<span>" + b + "</span>").join("") + "</div>" +
+      '<div class="umlaut-rij"><button type="button" data-char="ä">ä</button><button type="button" data-char="ö">ö</button><button type="button" data-char="ü">ü</button><button type="button" data-char="ß">ß</button></div>' +
+      '<button class="btn-check" id="btn-check">Controleer</button>';
+    const invoeren = inhoud.querySelectorAll(".gatinput");
+    invoeren.forEach(inp => inp.addEventListener("focus", () => { laatsteInput = inp; }));
+    inhoud.querySelectorAll(".umlaut-rij button").forEach(b => {
+      b.onclick = () => {
+        if (!laatsteInput) laatsteInput = invoeren[0];
+        const s = laatsteInput.selectionStart || laatsteInput.value.length;
+        const e = laatsteInput.selectionEnd || s;
+        laatsteInput.value = laatsteInput.value.slice(0, s) + b.dataset.char + laatsteInput.value.slice(e);
+        laatsteInput.focus();
+        laatsteInput.selectionStart = laatsteInput.selectionEnd = s + 1;
+      };
+    });
+    const check = () => {
+      let allesGoed = true;
+      const fouteGaten = [];
+      invoeren.forEach(inp => {
+        const g = parseInt(inp.dataset.g, 10);
+        let val = inp.value.trim().toLowerCase();
+        val = val.replace(/^(ich|du|er|sie|es|wir|ihr)\s+/i, "");
+        const goed = val === vorm(t.gaps[g].ww, t.gaps[g].p);
+        inp.disabled = true;
+        inp.classList.add(goed ? "goed" : "fout");
+        if (!goed) { allesGoed = false; fouteGaten.push((g + 1) + "=" + vorm(t.gaps[g].ww, t.gaps[g].p)); }
+      });
+      if (allesGoed) {
+        score += 30 + Math.min(streak, 5) * 5; streak++; goedCount++;
+        feedback(true, "📧✅ Perfect! De hele tekst klopt!");
+      } else {
+        streak = 0;
+        foutGemaakt.push(t.titel + " — gaten fout: " + fouteGaten.join(", "));
+        foutVragen.push(v);
+        feedback(false, "❌ Niet alles klopt. De juiste tekst: <b>" + correctTekst + "</b>");
+      }
+      $("btn-check").disabled = true;
+      updateScorebar();
+      toonVolgende();
+    };
+    $("btn-check").onclick = check;
+    invoeren.forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
   }
 }
 
