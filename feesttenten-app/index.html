@@ -6,102 +6,117 @@
 <title>Tenten Trainer — zwakke werkwoorden Duits (mavo 2)</title>
 <style>
   :root {
-    --zwart: #000000; --rood: #dd0000; --goud: #ffce00; --goud-donker: #b8860b;
-    --card: #ffffff; --ink: #22304a;
-    --feest: #dd0000; --eet: #ffce00; --accent2: #b8860b;
-    --good: #2fbf71; --bad: #e5484d;
+    --zwart: #111111; --rood: #dd0000; --goud: #ffce00;
+    --papier: #f7f5f0; --ink: #1c1c1c;
+    --goed: #2fbf71; --fout: #e5484d;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Segoe UI", Verdana, sans-serif;
-    background: linear-gradient(165deg, var(--zwart) 0%, var(--zwart) 35%, #b00000 70%, var(--goud-donker) 100%);
+    background: var(--papier);
     min-height: 100vh; color: var(--ink);
     display: flex; flex-direction: column; align-items: center;
-    padding: 24px 12px 48px;
+    padding: 30px 12px 48px;
   }
-  h1 { color: var(--goud); font-size: 1.6rem; margin-bottom: 4px; text-align: center; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
-  .subtitle { color: #f2f2f2; margin-bottom: 20px; text-align: center; font-size: 0.95rem; }
+  .vlag {
+    position: fixed; top: 0; left: 0; right: 0; height: 14px; z-index: 10;
+    background: linear-gradient(180deg, #000 0 33.4%, var(--rood) 33.4% 66.7%, var(--goud) 66.7% 100%);
+  }
+  h1 { color: var(--zwart); font-size: 1.6rem; margin-bottom: 4px; text-align: center; }
+  .subtitle { color: #555; margin-bottom: 20px; text-align: center; font-size: 0.95rem; }
   .card {
-    background: var(--card); border-radius: 16px; padding: 24px;
-    width: 100%; max-width: 560px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    background: #fff; border: 2px solid #e5e0d5; border-radius: 16px; padding: 24px;
+    width: 100%; max-width: 560px; box-shadow: 0 6px 18px rgba(0,0,0,0.08);
   }
   .hidden { display: none; }
   button { font: inherit; cursor: pointer; border: none; border-radius: 10px; padding: 12px 18px; transition: transform .08s, filter .15s; }
-  button:hover { filter: brightness(1.08); }
+  button:hover { filter: brightness(1.05); }
   button:active { transform: scale(0.97); }
-  .btn-primary { background: var(--rood); color: #fff; font-weight: 600; width: 100%; font-size: 1.05rem; }
-  .btn-eet { background: var(--goud); color: #1a1a1a; font-weight: 600; width: 100%; font-size: 1.05rem; }
-  .btn-beide { background: var(--zwart); color: var(--goud); border: 2px solid var(--goud); font-weight: 600; width: 100%; font-size: 1.05rem; }
+  .btn-regel { font-weight: 600; width: 100%; font-size: 1.05rem; margin-top: 10px; }
+  .btn-feest { background: var(--rood); color: #fff; }
+  .btn-eet { background: var(--goud); color: var(--zwart); }
+  .btn-beide { background: linear-gradient(90deg, var(--rood) 50%, var(--goud) 50%); color: var(--zwart); font-weight: 700; }
   .btn-mode {
-    display: block; width: 100%; text-align: left; background: #fffaf0;
-    color: var(--ink); border: 2px solid transparent; margin-top: 10px; padding: 14px 16px;
+    display: block; width: 100%; text-align: left; background: #fff; color: var(--ink);
+    border: 2px solid #d8d2c4; margin-top: 10px; padding: 14px 16px;
   }
-  .btn-mode:hover { border-color: var(--eet); }
+  .btn-mode:hover { border-color: var(--zwart); }
   .btn-mode b { display: block; font-size: 1.02rem; }
-  .btn-mode span { font-size: 0.85rem; color: #5a6a8a; }
-  .scorebar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-weight: 600; color: #44547a; font-size: 0.95rem; }
-  .streak { color: var(--accent2); }
+  .btn-mode span { font-size: 0.85rem; color: #666; }
+  .scorebar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-weight: 600; color: #444; font-size: 0.95rem; }
+  .streak { color: var(--rood); }
   .vraag { font-size: 1.15rem; margin-bottom: 6px; text-align: center; }
   .vraag .werkwoord { color: var(--rood); font-weight: 700; }
-  .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; color: #fff; border-radius: 20px; padding: 2px 10px; margin-bottom: 8px; }
-  .tag.feest { background: var(--rood); }
-  .tag.eet { background: var(--goud); color: #1a1a1a; }
-  .persoon { text-align: center; font-size: 0.95rem; color: #6a7a9a; margin-bottom: 18px; }
+  .zin { font-size: 1.35rem; text-align: center; margin-bottom: 4px; font-weight: 600; }
+  .zin .gat { color: var(--rood); }
+  .persoon { text-align: center; font-size: 0.95rem; color: #666; margin-bottom: 18px; }
   .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .opt { background: #fffaf0; border: 2px solid #e8d48a; border-radius: 10px; padding: 14px; font-size: 1.25rem; font-weight: 700; color: var(--ink); }
-  .opt.correct { background: #d9f5e5; border-color: var(--good); color: var(--good); }
-  .opt.wrong { background: #fde3e4; border-color: var(--bad); color: var(--bad); }
+  .opt { background: #fff; border: 2px solid #d8d2c4; border-radius: 10px; padding: 14px; font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+  .opt.correct { background: #d9f5e5; border-color: var(--goed); color: var(--goed); }
+  .opt.wrong { background: #fde3e4; border-color: var(--fout); color: var(--fout); }
   .opt:disabled { cursor: default; }
   input[type="text"] {
     width: 100%; font: inherit; font-size: 1.2rem; text-align: center;
-    padding: 12px; border: 2px solid #e8d48a; border-radius: 10px; margin-bottom: 12px; color: var(--ink);
+    padding: 12px; border: 2px solid #d8d2c4; border-radius: 10px; margin-bottom: 10px; color: var(--ink);
   }
-  input[type="text"]:focus { outline: none; border-color: var(--goud-donker); }
+  input[type="text"]:focus { outline: none; border-color: var(--zwart); }
+  .umlaut-rij { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+  .umlaut-rij button { background: var(--zwart); color: var(--goud); width: 44px; padding: 8px 0; font-weight: 700; font-size: 1.05rem; }
   .feedback { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 0.95rem; display: none; }
   .feedback.goed { display: block; background: #d9f5e5; color: #1c7a4a; }
   .feedback.fout { display: block; background: #fde3e4; color: #a12a2e; }
+  #btn-volgende { display: none; margin-top: 12px; background: var(--zwart); color: #fff; width: 100%; font-weight: 600; }
+  #btn-volgende.zichtbaar { display: block; }
   .tent-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .tent-row label { width: 110px; font-size: 0.9rem; color: #6a7a9a; text-align: right; }
+  .tent-row label { width: 110px; font-size: 0.9rem; color: #666; text-align: right; }
   .tent-row input { margin: 0; font-size: 1.05rem; padding: 8px; }
-  .tent-row input.goed { border-color: var(--good); background: #eafaf1; }
-  .tent-row input.fout { border-color: var(--bad); background: #fdecec; }
-  .btn-check { background: var(--rood); color: #fff; width: 100%; font-weight: 600; }
-  .tentkaart { margin: 0 auto 18px; width: fit-content; text-align: center; background: #fffaf0; border: 2px dashed var(--goud-donker); border-radius: 14px; padding: 12px 20px; }
-  .tentkaart .titel { font-size: 0.78rem; color: #8a97b5; margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
-  .tentkaart .rij { display: flex; justify-content: center; gap: 16px; font-weight: 700; }
-  .tentkaart .top { color: var(--rood); font-size: 1.25rem; }
-  .tentkaart .mid { color: var(--goud-donker); font-size: 1.1rem; }
-  .tentkaart .laag { color: #6a7a9a; }
-  .tentkaart .labels { display: flex; justify-content: center; gap: 16px; font-size: 0.7rem; color: #8a97b5; font-weight: 400; margin-top: 2px; }
-  .tentkaart .extra { font-size: 0.78rem; color: var(--goud-donker); margin-top: 6px; }
-  .uitleg { background: #fff8ec; border: 1px solid #ffd9a0; border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; color: #7a5a1c; margin-bottom: 14px; }
+  .tent-row input.goed { border-color: var(--goed); background: #eafaf1; }
+  .tent-row input.fout { border-color: var(--fout); background: #fdecec; }
+  .btn-check { background: var(--zwart); color: #fff; width: 100%; font-weight: 600; }
+  /* tent-vormig plaatje */
+  .tentwrap { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 0 auto 10px; width: fit-content; }
+  .tent {
+    position: relative; width: 220px; height: 150px;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .tent.rood { background: var(--rood); }
+  .tent.goud { background: var(--goud); }
+  .tent span { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 1.05rem; text-align: center; line-height: 1.1; }
+  .tent.rood span { color: #fff; }
+  .tent.goud span { color: var(--zwart); }
+  .tent span i { display: block; font-style: normal; font-size: 0.62rem; font-weight: 400; }
+  .tentnotitie { text-align: center; font-size: 0.82rem; color: #666; margin-bottom: 14px; }
   .einde { text-align: center; }
-  .einde .stats { font-size: 1.1rem; margin: 12px 0 18px; color: #44547a; }
-  .btn-secondary { background: #fff3d6; color: var(--ink); width: 100%; margin-top: 10px; font-weight: 600; }
-  .terug { background: none; color: #f2f2f2; font-size: 0.85rem; margin-top: 18px; text-decoration: underline; }
+  .einde .stats { font-size: 1.1rem; margin: 12px 0 18px; color: #444; }
+  .foutlijst { text-align: left; font-size: 0.92rem; margin: 10px 0 16px; padding-left: 20px; color: #444; }
+  .btn-primary { background: var(--rood); color: #fff; font-weight: 600; width: 100%; font-size: 1.05rem; }
+  .btn-secondary { background: #fff; color: var(--ink); border: 2px solid var(--zwart); width: 100%; margin-top: 10px; font-weight: 600; }
+  .terug { background: none; color: #555; font-size: 0.85rem; margin-top: 18px; text-decoration: underline; }
   .menu-klein { display: flex; gap: 10px; margin-top: 14px; }
-  .menu-klein button { flex: 1; background: #fff3d6; color: var(--ink); font-weight: 600; font-size: 0.9rem; }
+  .menu-klein button { flex: 1; background: #fff; border: 2px solid #d8d2c4; color: var(--ink); font-weight: 600; font-size: 0.9rem; }
 </style>
 </head>
 <body>
+<div class="vlag"></div>
 
 <h1>⛺ Tenten Trainer</h1>
 <p class="subtitle">Feesttent &amp; eettent — zwakke werkwoorden Duits, mavo 2</p>
 
 <!-- STARTSCHERM: kies regel -->
 <div class="card" id="scherm-regel">
-  <p style="text-align:center; margin-bottom:6px; color:#44547a;">Welke regel wil je oefenen?</p>
-  <button class="btn-primary" data-regel="feest">🎉 Feesttent<br><small>stam + -e -st -t -en -t -en</small></button>
-  <button class="btn-eet" data-regel="eet" style="margin-top:10px;">🍽️ Eettent<br><small>extra -e bij du/er/ihr (stam eindigt op -t/-d)</small></button>
-  <button class="btn-beide" data-regel="beide" style="margin-top:10px;">🎪 Beide tenten door elkaar</button>
-  <div class="tentkaart" id="voorbeeld-tent" style="margin-top:18px;"></div>
+  <p style="text-align:center; margin-bottom:6px; color:#555;">Welke regel wil je oefenen?</p>
+  <button class="btn-regel btn-feest" data-regel="feest">🎉 Feesttent<br><small>stam + -e -st -t -en -t -en</small></button>
+  <button class="btn-regel btn-eet" data-regel="eet" style="margin-top:10px;">🍽️ Eettent<br><small>extra -e bij du/er/ihr (stam eindigt op -t, -d of medeklinker+m/n)</small></button>
+  <button class="btn-regel btn-beide" data-regel="beide" style="margin-top:10px;">🎪 Beide tenten door elkaar</button>
+  <div class="tentwrap" id="voorbeeld-tent" style="margin-top:18px;"></div>
+  <div class="tentnotitie" id="voorbeeld-notitie"></div>
 </div>
 
 <!-- SCHERM: kies oefenvorm -->
 <div class="card hidden" id="scherm-vorm">
-  <p style="text-align:center; margin-bottom:6px; color:#44547a;">Kies een oefenvorm:</p>
+  <p style="text-align:center; margin-bottom:6px; color:#555;">Kies een oefenvorm:</p>
   <button class="btn-mode" data-mode="kies"><b>1 · Kies de juiste vorm</b><span>Zie persoon + werkwoord, kies het hele vervoegde woord</span></button>
-  <button class="btn-mode" data-mode="typ"><b>2 · Bouw de hele vorm</b><span>Typ de volledige vervoegde vorm (bijv. du machst)</span></button>
+  <button class="btn-mode" data-mode="typ"><b>2 · Bouw de hele vorm</b><span>Typ het hele werkwoord (bijv. machst)</span></button>
   <button class="btn-mode" data-mode="tent"><b>3 · De hele tent</b><span>Vul alle zes personen van één werkwoord in</span></button>
   <button class="btn-mode" data-mode="zin"><b>4 · Zin met een gat</b><span>Duitse zin (A1-A2) met gat: kies het juiste werkwoord in de juiste vorm</span></button>
   <div class="menu-klein">
@@ -118,13 +133,16 @@
   </div>
   <div id="oefen-inhoud"></div>
   <div class="feedback" id="feedback"></div>
+  <button id="btn-volgende">Volgende →</button>
 </div>
 
 <!-- EINDSCHERM -->
 <div class="card hidden einde" id="scherm-eind">
   <h2 style="margin-bottom:6px;">🎉 Goed geoefend!</h2>
   <div class="stats" id="eindstats"></div>
-  <button class="btn-primary" id="btn-opnieuw">Opnieuw oefenen</button>
+  <ul class="foutlijst hidden" id="foutlijst"></ul>
+  <button class="btn-primary hidden" id="btn-fouten">Oefen alleen de fouten nog eens</button>
+  <button class="btn-primary" id="btn-opnieuw" style="margin-top:10px;">Opnieuw oefenen</button>
   <button class="btn-secondary" id="btn-menu">Terug naar menu</button>
 </div>
 
@@ -143,7 +161,6 @@ const WERKWOORDEN = [
   { inf: "kaufen",    stam: "kauf",    nl: "kopen",          type: "feest" },
   { inf: "hören",     stam: "hör",     nl: "horen",          type: "feest" },
   { inf: "tanzen",    stam: "tanz",    nl: "dansen",         type: "feest" },
-  { inf: "singen",    stam: "sing",    nl: "zingen",        type: "feest" },
   { inf: "fragen",    stam: "frag",    nl: "vragen",        type: "feest" },
   { inf: "kochen",    stam: "koch",    nl: "koken",          type: "feest" },
   { inf: "lachen",    stam: "lach",    nl: "lachen",         type: "feest" },
@@ -151,12 +168,19 @@ const WERKWOORDEN = [
   { inf: "lieben",    stam: "lieb",    nl: "houden van",     type: "feest" },
   { inf: "sagen",     stam: "sag",     nl: "zeggen",         type: "feest" },
   { inf: "reisen",    stam: "reis",    nl: "reizen",         type: "feest" },
+  { inf: "brauchen",  stam: "brauch",  nl: "nodig hebben",   type: "feest" },
+  { inf: "besuchen",  stam: "besuch",  nl: "bezoeken",       type: "feest" },
+  { inf: "zeichnen",  stam: "zeichn",  nl: "tekenen",        type: "eet" },
+  { inf: "kosten",    stam: "kost",    nl: "kosten",         type: "eet" },
+  { inf: "finden",    stam: "find",    nl: "vinden",         type: "eet" },
   { inf: "arbeiten",  stam: "arbeit",  nl: "werken",         type: "eet" },
   { inf: "antworten", stam: "antwort", nl: "antwoorden",     type: "eet" },
   { inf: "warten",    stam: "wart",    nl: "wachten",        type: "eet" },
   { inf: "öffnen",    stam: "öffn",    nl: "openen",         type: "eet" },
   { inf: "reden",     stam: "red",     nl: "praten",         type: "eet" },
-  { inf: "baden",     stam: "bad",     nl: "baden",          type: "eet" }
+  { inf: "baden",     stam: "bad",     nl: "baden",          type: "eet" },
+  { inf: "rechnen",   stam: "rechn",   nl: "rekenen",        type: "eet" },
+  { inf: "atmen",     stam: "atm",     nl: "ademen",         type: "eet" }
 ];
 
 const vind = inf => WERKWOORDEN.find(w => w.inf === inf);
@@ -186,11 +210,20 @@ const ZINNEN = [
   { z: "___ ihr in der Pause Fußball?", ww: vind("spielen"), p: 4, nl: "Spelen jullie in de pauze voetbal?" },
   { z: "___ er Comics?", ww: vind("suchen"), p: 2, nl: "Zoekt hij stripboeken?" },
   { z: "___ wir jetzt?", ww: vind("warten"), p: 3, nl: "Wachten wij nu?" },
-  { z: "___ du laut?", ww: vind("singen"), p: 1, nl: "Zing jij hard?" }
+  { z: "___ du das?", ww: vind("brauchen"), p: 1, nl: "Heb jij dat nodig?" },
+  { z: "___ du gern?", ww: vind("rechnen"), p: 1, nl: "Reken jij graag?" },
+  { z: "___ ihr zeichnen?", ww: vind("zeichnen"), p: 4, nl: "Tekenen jullie graag?" },
+  { z: "___ du Freunde?", ww: vind("besuchen"), p: 1, nl: "Bezoek jij vrienden?" }
 ];
 
-function endings(ww) { return ww.type === "eet" ? UITGANGEN_EET : UITGANGEN_FEEST; }
-function vorm(ww, p) { return ww.stam + endings(ww)[p]; }
+// stam eindigt op -s, -ß of -z? dan krijgt du alleen -t (du tanzt, du reist)
+function sisStam(stam) { return /[sßz]$/.test(stam); }
+function ending(ww, p) {
+  if (ww.type === "eet") return UITGANGEN_EET[p];
+  if (p === 1 && sisStam(ww.stam)) return "t";
+  return UITGANGEN_FEEST[p];
+}
+function vorm(ww, p) { return ww.stam + ending(ww, p); }
 
 let regel = "feest";
 let mode = null;
@@ -199,6 +232,10 @@ let huidig = 0;
 let score = 0;
 let streak = 0;
 let goedCount = 0;
+let foutGemaakt = [];
+let foutVragen = [];
+let timer = null;
+let laatsteInput = null;
 
 const $ = id => document.getElementById(id);
 
@@ -216,23 +253,26 @@ function pool() {
   return WERKWOORDEN.filter(w => w.type === regel);
 }
 
-function maakVragen() {
+function maakVragen(lijst) {
   const p = shuffle(pool());
-  vragen = [];
-  if (mode === "tent") {
-    for (let i = 0; i < 5; i++) vragen.push({ ww: p[i % p.length], type: "tent" });
-  } else if (mode === "zin") {
-    const zinnen = shuffle(ZINNEN).slice(0, 10);
-    for (const z of zinnen) vragen.push({ zin: z, type: "zin" });
-  } else {
-    for (let i = 0; i < 10; i++) {
-      vragen.push({ ww: p[i % p.length], p: Math.floor(Math.random() * 6), type: mode });
+  vragen = lijst ? shuffle(lijst) : [];
+  if (!lijst) {
+    if (mode === "tent") {
+      for (let i = 0; i < 5; i++) vragen.push({ ww: p[i % p.length], type: "tent" });
+    } else if (mode === "zin") {
+      for (const z of shuffle(ZINNEN).slice(0, 10)) vragen.push({ zin: z, type: "zin" });
+    } else {
+      for (let i = 0; i < 10; i++) {
+        vragen.push({ ww: p[i % p.length], p: Math.floor(Math.random() * 6), type: mode });
+      }
     }
   }
-  huidig = 0; score = 0; streak = 0; goedCount = 0;
+  huidig = 0; score = 0; streak = 0; goedCount = 0; foutGemaakt = []; foutVragen = [];
 }
 
 function toonScherm(id) {
+  if (timer) { clearTimeout(timer); timer = null; }
+  $("btn-volgende").classList.remove("zichtbaar");
   ["scherm-regel", "scherm-vorm", "scherm-oefen", "scherm-eind"].forEach(s => $(s).classList.add("hidden"));
   $(id).classList.remove("hidden");
   $("btn-terug").classList.toggle("hidden", id === "scherm-regel");
@@ -240,15 +280,19 @@ function toonScherm(id) {
 
 function tentHTML(type) {
   const u = (type === "eet" ? UITGANGEN_EET : UITGANGEN_FEEST).map(x => "-" + x);
-  const titel = type === "eet" ? "De eettent 🍽️" : "De feesttent 🎉";
-  const extra = type === "eet" ? "let op: extra -e bij du, er/sie/es en ihr!" : "";
-  return '<div class="titel">' + titel + '</div>' +
-    '<div class="rij top">' + u[1] + '</div><div class="labels"><span>du</span></div>' +
-    '<div class="rij mid"><span>' + u[2] + '</span><span>' + u[3] + '</span></div>' +
-    '<div class="labels"><span>er/sie/es</span><span>wir</span></div>' +
-    '<div class="rij laag"><span>' + u[0] + '</span><span>' + u[4] + '</span><span>' + u[5] + '</span></div>' +
-    '<div class="labels"><span>ich</span><span>ihr</span><span>sie/Sie</span></div>' +
-    (extra ? '<div class="extra">' + extra + '</div>' : '');
+  const kleur = type === "eet" ? "goud" : "rood";
+  const pos = [
+    [20, 50, 1], [46, 36, 2], [46, 64, 3], [80, 20, 0], [80, 50, 4], [80, 80, 5]
+  ];
+  return '<div class="tent ' + kleur + '">' +
+    pos.map(([top, left, i]) =>
+      '<span style="top:' + top + '%; left:' + left + '%;">' + u[i] + "<i>" + PERSONEN[i] + "</i></span>").join("") +
+    "</div>";
+}
+
+function tentNotitie(type) {
+  if (type === "eet") return "🍽️ Eettent: extra -e bij du, er/sie/es en ihr — de stam eindigt op -t, -d of medeklinker + m/n (öffnet, rechnet, atmet).";
+  return "🎉 Feesttent — let op: stam op -s, -z of -ß? Dan krijgt du alleen -t: du tanzt, du reist.";
 }
 
 function updateScorebar() {
@@ -263,27 +307,81 @@ function feedback(goed, tekst) {
   f.innerHTML = tekst;
 }
 
+function toonVolgende() {
+  $("btn-volgende").classList.add("zichtbaar");
+}
+
 function volgende() {
+  $("btn-volgende").classList.remove("zichtbaar");
   huidig++;
   if (huidig >= vragen.length) {
-    $("eindstats").innerHTML =
-      "Je hebt <b>" + goedCount + " van de " + vragen.length + "</b> vragen goed.<br>Eindscore: <b>" + score + " punten</b>";
+    const sleutel = "tenten-beste-" + regel + "-" + mode;
+    let beste = 0;
+    try {
+      beste = parseInt(localStorage.getItem(sleutel) || "0", 10);
+      if (score > beste) { localStorage.setItem(sleutel, String(score)); beste = score; }
+    } catch (e) { beste = score; }
+    let html = "Je hebt <b>" + goedCount + " van de " + vragen.length + "</b> vragen goed.<br>" +
+      "Eindscore: <b>" + score + " punten</b> · beste score deze oefening: <b>" + beste + "</b>";
+    $("eindstats").innerHTML = html;
+    const lijst = $("foutlijst");
+    if (foutGemaakt.length) {
+      lijst.classList.remove("hidden");
+      lijst.innerHTML = "<b>Deze gingen fout:</b><br>" + foutGemaakt.map(f => "<li>" + f + "</li>").join("");
+      $("btn-fouten").classList.remove("hidden");
+    } else {
+      lijst.classList.add("hidden");
+      $("btn-fouten").classList.add("hidden");
+    }
     toonScherm("scherm-eind");
   } else {
     renderVraag();
   }
 }
 
+function markeerKiesOpties(inhoud, juiste, btn) {
+  inhoud.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.u === juiste) b.classList.add("correct");
+    else if (b === btn) b.classList.add("wrong");
+  });
+}
+
+function bijAntwoord(goed, v, tekstGoed, tekstFout, foutTekst) {
+  if (goed) {
+    score += 10 + Math.min(streak, 5) * 2; streak++; goedCount++;
+    feedback(true, tekstGoed);
+  } else {
+    streak = 0;
+    foutGemaakt.push(foutTekst);
+    foutVragen.push(v);
+    feedback(false, tekstFout);
+  }
+  updateScorebar();
+  toonVolgende();
+}
+
+function fouteOpties(ww, p, juiste) {
+  const set = new Set();
+  set.add(ww.stam + UITGANGEN_FEEST[p]); // valkuil: vorm zonder extra e / met -st bij sis-stam
+  PERSONEN.forEach((_, i) => set.add(vorm(ww, i)));
+  for (const d of shuffle(pool())) {
+    if (set.size >= 8) break;
+    PERSONEN.forEach((_, i) => set.add(vorm(d, i)));
+  }
+  return shuffle([...set].filter(f => f !== juiste)).slice(0, 3);
+}
+
 function renderVraag() {
   updateScorebar();
   $("feedback").className = "feedback";
+  $("btn-volgende").classList.remove("zichtbaar");
   const v = vragen[huidig];
   const inhoud = $("oefen-inhoud");
+
   if (v.type === "kies") {
     const juiste = vorm(v.ww, v.p);
-    const alleVormen = [...new Set(PERSONEN.map((_, i) => vorm(v.ww, i)))];
-    const foute = shuffle(alleVormen.filter(u => u !== juiste)).slice(0, 3);
-    const opties = shuffle([juiste, ...foute]);
+    const opties = shuffle([juiste, ...fouteOpties(v.ww, v.p, juiste)]);
     inhoud.innerHTML =
       '<div class="vraag">Welke vorm hoort bij <span class="werkwoord">' + v.ww.inf + "</span> (" + v.ww.nl + ")?</div>" +
       '<div class="persoon">persoon: <b>' + PERSONEN[v.p] + "</b></div>" +
@@ -291,20 +389,11 @@ function renderVraag() {
     inhoud.querySelectorAll(".opt").forEach(btn => {
       btn.onclick = () => {
         const goed = btn.dataset.u === juiste;
-        inhoud.querySelectorAll(".opt").forEach(b => {
-          b.disabled = true;
-          if (b.dataset.u === juiste) b.classList.add("correct");
-          else if (b === btn) b.classList.add("wrong");
-        });
-        if (goed) {
-          score += 10 + Math.min(streak, 5) * 2; streak++; goedCount++;
-          feedback(true, "✅ Juist! " + PERSONEN[v.p] + " " + v.ww.inf + " = <b>" + vorm(v.ww, v.p) + "</b>");
-        } else {
-          streak = 0;
-          feedback(false, "❌ Jammer. " + PERSONEN[v.p] + " " + v.ww.inf + " is <b>" + vorm(v.ww, v.p) + "</b>.");
-        }
-        updateScorebar();
-        setTimeout(volgende, 3500);
+        markeerKiesOpties(inhoud, juiste, btn);
+        bijAntwoord(goed, v,
+          "✅ Juist! " + PERSONEN[v.p] + " " + v.ww.inf + " = <b>" + juiste + "</b>",
+          "❌ Jammer. " + PERSONEN[v.p] + " " + v.ww.inf + " is <b>" + juiste + "</b>.",
+          PERSONEN[v.p] + " " + v.ww.inf + " → " + juiste);
       };
     });
   }
@@ -313,27 +402,36 @@ function renderVraag() {
     const ant = vorm(v.ww, v.p);
     inhoud.innerHTML =
       '<div class="vraag">Vervoeg <span class="werkwoord">' + v.ww.inf + "</span> (" + v.ww.nl + ")</div>" +
-      '<div class="persoon">persoon: <b>' + PERSONEN[v.p] + "</b></div>" +
-      '<input type="text" id="invoer" placeholder="bijv. " + v.ww.stam + "..." autocomplete="off">' +
+      '<div class="persoon">persoon: <b>' + PERSONEN[v.p] + "</b> — typ alleen het hele werkwoord, bijv. machst</div>" +
+      '<input type="text" id="invoer" placeholder="bijv. machst" autocomplete="off">' +
+      '<div class="umlaut-rij"><button type="button" data-char="ä">ä</button><button type="button" data-char="ö">ö</button><button type="button" data-char="ü">ü</button><button type="button" data-char="ß">ß</button></div>' +
       '<button class="btn-check" id="btn-check">Controleer</button>';
+    const invoer = $("invoer");
+    invoer.addEventListener("focus", () => { laatsteInput = invoer; });
+    inhoud.querySelectorAll(".umlaut-rij button").forEach(b => {
+      b.onclick = () => {
+        if (!laatsteInput) laatsteInput = invoer;
+        const s = laatsteInput.selectionStart || laatsteInput.value.length;
+        const e = laatsteInput.selectionEnd || s;
+        laatsteInput.value = laatsteInput.value.slice(0, s) + b.dataset.char + laatsteInput.value.slice(e);
+        laatsteInput.focus();
+        laatsteInput.selectionStart = laatsteInput.selectionEnd = s + 1;
+      };
+    });
     const check = () => {
-      const val = $("invoer").value.trim().toLowerCase();
+      let val = invoer.value.trim().toLowerCase();
+      val = val.replace(/^(ich|du|er|sie|es|wir|ihr)\s+/i, ""); // "du machst" mag ook
       const goed = val === ant;
-      if (goed) {
-        score += 10 + Math.min(streak, 5) * 2; streak++; goedCount++;
-        feedback(true, "✅ Juist! <b>" + ant + "</b>");
-      } else {
-        streak = 0;
-        feedback(false, "❌ Het juiste antwoord is <b>" + ant + "</b>.");
-      }
-      $("invoer").disabled = true;
+      bijAntwoord(goed, v,
+        "✅ Juist! <b>" + ant + "</b>",
+        "❌ Het juiste antwoord is <b>" + ant + "</b>.",
+        PERSONEN[v.p] + " " + v.ww.inf + " → " + ant);
+      invoer.disabled = true;
       $("btn-check").disabled = true;
-      updateScorebar();
-      setTimeout(volgende, 3500);
     };
     $("btn-check").onclick = check;
-    $("invoer").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
-    $("invoer").focus();
+    invoer.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    invoer.focus();
   }
 
   if (v.type === "tent") {
@@ -342,10 +440,23 @@ function renderVraag() {
       '<div class="persoon">stam: <b>' + v.ww.stam + "</b></div>" +
       PERSONEN.map((p, i) =>
         '<div class="tent-row"><label>' + p + '</label><input type="text" data-p="' + i + '" autocomplete="off"></div>').join("") +
-      '<button class="btn-check" id="btn-check" style="margin-top:10px;">Controleer</button>';
-    $("btn-check").onclick = () => {
+      '<div class="umlaut-rij"><button type="button" data-char="ä">ä</button><button type="button" data-char="ö">ö</button><button type="button" data-char="ü">ü</button><button type="button" data-char="ß">ß</button></div>' +
+      '<button class="btn-check" id="btn-check" style="margin-top:6px;">Controleer</button>';
+    const invoeren = inhoud.querySelectorAll("input");
+    invoeren.forEach(inp => inp.addEventListener("focus", () => { laatsteInput = inp; }));
+    inhoud.querySelectorAll(".umlaut-rij button").forEach(b => {
+      b.onclick = () => {
+        if (!laatsteInput) laatsteInput = invoeren[0];
+        const s = laatsteInput.selectionStart || laatsteInput.value.length;
+        const e = laatsteInput.selectionEnd || s;
+        laatsteInput.value = laatsteInput.value.slice(0, s) + b.dataset.char + laatsteInput.value.slice(e);
+        laatsteInput.focus();
+        laatsteInput.selectionStart = laatsteInput.selectionEnd = s + 1;
+      };
+    });
+    const check = () => {
       let allesGoed = true;
-      inhoud.querySelectorAll("input").forEach(inp => {
+      invoeren.forEach(inp => {
         const p = parseInt(inp.dataset.p, 10);
         const goed = inp.value.trim().toLowerCase() === vorm(v.ww, p);
         inp.disabled = true;
@@ -354,75 +465,72 @@ function renderVraag() {
       });
       if (allesGoed) {
         score += 30 + Math.min(streak, 5) * 5; streak++; goedCount++;
-        feedback(true, "⛺✅ Perfect! Een complete " + (v.ww.type === "eet" ? "eet" : "fees") + "tent!");
+        feedback(true, "⛺✅ Perfect! Een complete " + (v.ww.type === "eet" ? "eet" : "feest") + "tent!");
       } else {
         streak = 0;
         const lijst = PERSONEN.map((p, i) => p + " " + vorm(v.ww, i)).join(" · ");
+        foutGemaakt.push(v.ww.inf + " (hele tent): " + lijst);
+        foutVragen.push(v);
         feedback(false, "❌ Nog niet helemaal. De juiste tent: <b>" + lijst + "</b>");
       }
       $("btn-check").disabled = true;
       updateScorebar();
-      setTimeout(volgende, 4500);
+      toonVolgende();
     };
+    $("btn-check").onclick = check;
+    invoeren.forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
   }
 
   if (v.type === "zin") {
     const ww = v.zin.ww;
     const juiste = vorm(ww, v.zin.p);
-    const eigen = [...new Set(PERSONEN.map((_, i) => vorm(ww, i)))].filter(f => f !== juiste);
-    const foute = shuffle(eigen).slice(0, 3);
-    for (const d of shuffle(pool().filter(w => w !== ww && w.type === ww.type))) {
-      if (foute.length >= 3) break;
-      for (const f of PERSONEN.map((_, i) => vorm(d, i))) {
-        if (foute.length >= 3) break;
-        if (f !== juiste && !foute.includes(f)) foute.push(f);
-      }
-    }
-    const opties = shuffle([juiste, ...foute]);
+    const opties = shuffle([juiste, ...fouteOpties(ww, v.zin.p, juiste)]);
     const zinCorrect = v.zin.z.replace("___", "<b>" + juiste + "</b>");
     inhoud.innerHTML =
-      '<div class="vraag" style="font-size:1.3rem;">' + v.zin.z.replace("___", '<span style="color:var(--rood); font-weight:700;">___</span>') + "</div>" +
+      '<div class="zin">' + v.zin.z.replace("___", '<span class="gat">___</span>') + "</div>" +
       '<div class="persoon">' + v.zin.nl + " (" + ww.inf + ")</div>" +
       '<div class="options">' + opties.map(o => '<button class="opt" data-u="' + o + '">' + o + "</button>").join("") + "</div>";
     inhoud.querySelectorAll(".opt").forEach(btn => {
       btn.onclick = () => {
         const goed = btn.dataset.u === juiste;
-        inhoud.querySelectorAll(".opt").forEach(b => {
-          b.disabled = true;
-          if (b.dataset.u === juiste) b.classList.add("correct");
-          else if (b === btn) b.classList.add("wrong");
-        });
-        if (goed) {
-          score += 10 + Math.min(streak, 5) * 2; streak++; goedCount++;
-          feedback(true, "✅ Juist! " + zinCorrect + " — " + v.zin.nl);
-        } else {
-          streak = 0;
-          feedback(false, "❌ Jammer. De juiste zin is: " + zinCorrect + " — " + v.zin.nl);
-        }
-        updateScorebar();
-        setTimeout(volgende, 3500);
+        markeerKiesOpties(inhoud, juiste, btn);
+        bijAntwoord(goed, v,
+          "✅ Juist! " + zinCorrect + " — " + v.zin.nl,
+          "❌ Jammer. De juiste zin is: " + zinCorrect + " — " + v.zin.nl,
+          v.zin.z.replace("___", "___") + " → " + juiste + " (" + v.zin.nl + ")");
       };
     });
   }
 }
 
 document.querySelectorAll("#scherm-regel button[data-regel]").forEach(b => {
+  const preview = () => {
+    const r = b.dataset.regel;
+    $("voorbeeld-tent").innerHTML = r === "eet" ? tentHTML("eet") : (r === "beide" ? tentHTML("feest") + tentHTML("eet") : tentHTML("feest"));
+    $("voorbeeld-notitie").textContent = r === "eet" ? tentNotitie("eet") : (r === "beide" ? tentNotitie("feest") + " " + tentNotitie("eet") : tentNotitie("feest"));
+  };
+  b.addEventListener("mouseenter", preview);
+  b.addEventListener("touchstart", preview);
+  b.addEventListener("focus", preview);
   b.onclick = () => { regel = b.dataset.regel; toonScherm("scherm-vorm"); };
 });
 document.querySelectorAll("#scherm-vorm .btn-mode").forEach(b => {
   b.onclick = () => { mode = b.dataset.mode; maakVragen(); toonScherm("scherm-oefen"); renderVraag(); };
 });
 $("btn-wissel-regel").onclick = () => toonScherm("scherm-regel");
+$("btn-volgende").onclick = volgende;
 $("btn-opnieuw").onclick = () => { maakVragen(); toonScherm("scherm-oefen"); renderVraag(); };
+$("btn-fouten").onclick = () => {
+  const teHerhalen = foutVragen.slice();
+  maakVragen(teHerhalen);
+  toonScherm("scherm-oefen");
+  renderVraag();
+};
 $("btn-menu").onclick = () => toonScherm("scherm-regel");
 $("btn-terug").onclick = () => toonScherm("scherm-regel");
 
 $("voorbeeld-tent").innerHTML = tentHTML("feest");
-document.querySelectorAll("#scherm-regel button[data-regel]").forEach(b => {
-  b.addEventListener("mouseenter", () => {
-    $("voorbeeld-tent").innerHTML = b.dataset.regel === "eet" ? tentHTML("eet") : (b.dataset.regel === "beide" ? tentHTML("feest") + tentHTML("eet") : tentHTML("feest"));
-  });
-});
+$("voorbeeld-notitie").textContent = tentNotitie("feest");
 </script>
 </body>
 </html>
