@@ -14,7 +14,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Segoe UI", Verdana, sans-serif;
-    background: linear-gradient(160deg, var(--zwart) 0%, #a00000 55%, var(--goud-donker) 100%);
+    background: linear-gradient(165deg, var(--zwart) 0%, var(--zwart) 35%, #b00000 70%, var(--goud-donker) 100%);
     min-height: 100vh; color: var(--ink);
     display: flex; flex-direction: column; align-items: center;
     padding: 24px 12px 48px;
@@ -31,7 +31,7 @@
   button:active { transform: scale(0.97); }
   .btn-primary { background: var(--rood); color: #fff; font-weight: 600; width: 100%; font-size: 1.05rem; }
   .btn-eet { background: var(--goud); color: #1a1a1a; font-weight: 600; width: 100%; font-size: 1.05rem; }
-  .btn-beide { background: linear-gradient(90deg, var(--rood) 50%, var(--goud) 50%); color: #fff; font-weight: 600; width: 100%; font-size: 1.05rem; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
+  .btn-beide { background: var(--zwart); color: var(--goud); border: 2px solid var(--goud); font-weight: 600; width: 100%; font-size: 1.05rem; }
   .btn-mode {
     display: block; width: 100%; text-align: left; background: #fffaf0;
     color: var(--ink); border: 2px solid transparent; margin-top: 10px; padding: 14px 16px;
@@ -103,6 +103,7 @@
   <button class="btn-mode" data-mode="kies"><b>1 · Kies de juiste vorm</b><span>Zie persoon + werkwoord, kies het hele vervoegde woord</span></button>
   <button class="btn-mode" data-mode="typ"><b>2 · Bouw de hele vorm</b><span>Typ de volledige vervoegde vorm (bijv. du machst)</span></button>
   <button class="btn-mode" data-mode="tent"><b>3 · De hele tent</b><span>Vul alle zes personen van één werkwoord in</span></button>
+  <button class="btn-mode" data-mode="zin"><b>4 · Zin met een gat</b><span>Duitse zin (A1-A2) met gat: kies het juiste werkwoord in de juiste vorm</span></button>
   <div class="menu-klein">
     <button id="btn-wissel-regel">← andere regel</button>
   </div>
@@ -115,7 +116,6 @@
     <span class="streak" id="streak"></span>
     <span id="teller">1/10</span>
   </div>
-  <div style="text-align:center;"><span class="tag" id="tag"></span></div>
   <div id="oefen-inhoud"></div>
   <div class="feedback" id="feedback"></div>
 </div>
@@ -132,8 +132,8 @@
 
 <script>
 const PERSONEN = ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"];
-const UITGANGEN_FEEST = ["-e", "-st", "-t", "-en", "-t", "-en"];
-const UITGANGEN_EET  = ["-e", "-est", "-et", "-en", "-et", "-en"];
+const UITGANGEN_FEEST = ["e", "st", "t", "en", "t", "en"];
+const UITGANGEN_EET  = ["e", "est", "et", "en", "et", "en"];
 
 const WERKWOORDEN = [
   { inf: "machen",    stam: "mach",    nl: "maken",          type: "feest" },
@@ -157,6 +157,36 @@ const WERKWOORDEN = [
   { inf: "öffnen",    stam: "öffn",    nl: "openen",         type: "eet" },
   { inf: "reden",     stam: "red",     nl: "praten",         type: "eet" },
   { inf: "baden",     stam: "bad",     nl: "baden",          type: "eet" }
+];
+
+const vind = inf => WERKWOORDEN.find(w => w.inf === inf);
+
+const ZINNEN = [
+  { z: "Ich ___ jeden Tag Fußball.", ww: vind("spielen"), p: 0, nl: "Ik speel elke dag voetbal." },
+  { z: "___ du gern Musik?", ww: vind("hören"), p: 1, nl: "Hoor jij graag muziek?" },
+  { z: "Er ___ in Berlin.", ww: vind("wohnen"), p: 2, nl: "Hij woont in Berlijn." },
+  { z: "Wir ___ Deutsch in der Schule.", ww: vind("lernen"), p: 3, nl: "Wij leren Duits op school." },
+  { z: "___ ihr oft tanzen?", ww: vind("tanzen"), p: 4, nl: "Dansen jullie vaak?" },
+  { z: "___ Sie viel Sport, Frau Müller?", ww: vind("machen"), p: 5, nl: "Sport u veel, mevrouw Müller?" },
+  { z: "___ du ein Buch?", ww: vind("kaufen"), p: 1, nl: "Koop jij een boek?" },
+  { z: "Wo ___ ihr?", ww: vind("wohnen"), p: 4, nl: "Waar wonen jullie?" },
+  { z: "___ du mir bitte?", ww: vind("antworten"), p: 1, nl: "Antwoord jij me bitte?" },
+  { z: "Er ___ bei Siemens.", ww: vind("arbeiten"), p: 2, nl: "Hij werkt bij Siemens." },
+  { z: "___ wir heute Pizza?", ww: vind("kochen"), p: 3, nl: "Koken wij vandaag pizza?" },
+  { z: "___ du das Fenster, bitte?", ww: vind("öffnen"), p: 1, nl: "Open jij het raam, alsjeblieft?" },
+  { z: "Die Kinder ___ laut.", ww: vind("lachen"), p: 5, nl: "De kinderen lachen hard." },
+  { z: "___ du gern?", ww: vind("reisen"), p: 1, nl: "Reis jij graag?" },
+  { z: "___ ihr das?", ww: vind("sagen"), p: 4, nl: "Zeggen jullie dat?" },
+  { z: "Mein Bruder ___ gern.", ww: vind("kochen"), p: 2, nl: "Mijn broer kookt graag." },
+  { z: "___ du die Lehrerin?", ww: vind("fragen"), p: 1, nl: "Vraag jij de lerares?" },
+  { z: "___ wir heute?", ww: vind("arbeiten"), p: 3, nl: "Werken wij vandaag?" },
+  { z: "Er ___ seine Oma.", ww: vind("lieben"), p: 2, nl: "Hij houdt van zijn oma." },
+  { z: "___ du das Spiel?", ww: vind("spielen"), p: 1, nl: "Speel jij het spel?" },
+  { z: "___ Sie ein Wasser?", ww: vind("kaufen"), p: 5, nl: "Koopt u een water?" },
+  { z: "___ ihr in der Pause Fußball?", ww: vind("spielen"), p: 4, nl: "Spelen jullie in de pauze voetbal?" },
+  { z: "___ er Comics?", ww: vind("suchen"), p: 2, nl: "Zoekt hij stripboeken?" },
+  { z: "___ wir jetzt?", ww: vind("warten"), p: 3, nl: "Wachten wij nu?" },
+  { z: "___ du laut?", ww: vind("singen"), p: 1, nl: "Zing jij hard?" }
 ];
 
 function endings(ww) { return ww.type === "eet" ? UITGANGEN_EET : UITGANGEN_FEEST; }
@@ -191,6 +221,9 @@ function maakVragen() {
   vragen = [];
   if (mode === "tent") {
     for (let i = 0; i < 5; i++) vragen.push({ ww: p[i % p.length], type: "tent" });
+  } else if (mode === "zin") {
+    const zinnen = shuffle(ZINNEN).slice(0, 10);
+    for (const z of zinnen) vragen.push({ zin: z, type: "zin" });
   } else {
     for (let i = 0; i < 10; i++) {
       vragen.push({ ww: p[i % p.length], p: Math.floor(Math.random() * 6), type: mode });
@@ -206,7 +239,7 @@ function toonScherm(id) {
 }
 
 function tentHTML(type) {
-  const u = type === "eet" ? UITGANGEN_EET : UITGANGEN_FEEST;
+  const u = (type === "eet" ? UITGANGEN_EET : UITGANGEN_FEEST).map(x => "-" + x);
   const titel = type === "eet" ? "De eettent 🍽️" : "De feesttent 🎉";
   const extra = type === "eet" ? "let op: extra -e bij du, er/sie/es en ihr!" : "";
   return '<div class="titel">' + titel + '</div>' +
@@ -246,15 +279,6 @@ function renderVraag() {
   $("feedback").className = "feedback";
   const v = vragen[huidig];
   const inhoud = $("oefen-inhoud");
-  const tag = $("tag");
-  if (v.type === "typ") {
-    tag.style.display = "none";
-  } else {
-    tag.style.display = "inline-block";
-    tag.textContent = v.ww.type === "eet" ? "🍽️ eettent" : "🎉 feesttent";
-    tag.className = "tag " + v.ww.type;
-  }
-
   if (v.type === "kies") {
     const juiste = vorm(v.ww, v.p);
     const alleVormen = [...new Set(PERSONEN.map((_, i) => vorm(v.ww, i)))];
@@ -340,6 +364,45 @@ function renderVraag() {
       updateScorebar();
       setTimeout(volgende, 4500);
     };
+  }
+
+  if (v.type === "zin") {
+    const ww = v.zin.ww;
+    const juiste = vorm(ww, v.zin.p);
+    const eigen = [...new Set(PERSONEN.map((_, i) => vorm(ww, i)))].filter(f => f !== juiste);
+    const foute = shuffle(eigen).slice(0, 3);
+    for (const d of shuffle(pool().filter(w => w !== ww && w.type === ww.type))) {
+      if (foute.length >= 3) break;
+      for (const f of PERSONEN.map((_, i) => vorm(d, i))) {
+        if (foute.length >= 3) break;
+        if (f !== juiste && !foute.includes(f)) foute.push(f);
+      }
+    }
+    const opties = shuffle([juiste, ...foute]);
+    const zinCorrect = v.zin.z.replace("___", "<b>" + juiste + "</b>");
+    inhoud.innerHTML =
+      '<div class="vraag" style="font-size:1.3rem;">' + v.zin.z.replace("___", '<span style="color:var(--rood); font-weight:700;">___</span>') + "</div>" +
+      '<div class="persoon">' + v.zin.nl + " (" + ww.inf + ")</div>" +
+      '<div class="options">' + opties.map(o => '<button class="opt" data-u="' + o + '">' + o + "</button>").join("") + "</div>";
+    inhoud.querySelectorAll(".opt").forEach(btn => {
+      btn.onclick = () => {
+        const goed = btn.dataset.u === juiste;
+        inhoud.querySelectorAll(".opt").forEach(b => {
+          b.disabled = true;
+          if (b.dataset.u === juiste) b.classList.add("correct");
+          else if (b === btn) b.classList.add("wrong");
+        });
+        if (goed) {
+          score += 10 + Math.min(streak, 5) * 2; streak++; goedCount++;
+          feedback(true, "✅ Juist! " + zinCorrect + " — " + v.zin.nl);
+        } else {
+          streak = 0;
+          feedback(false, "❌ Jammer. De juiste zin is: " + zinCorrect + " — " + v.zin.nl);
+        }
+        updateScorebar();
+        setTimeout(volgende, 3500);
+      };
+    });
   }
 }
 
