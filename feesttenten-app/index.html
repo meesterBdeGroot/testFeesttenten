@@ -107,6 +107,10 @@
   .bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; }
   .bank span { background: #fff; border: 2px solid #d8d2c4; border-radius: 20px; padding: 3px 12px; font-size: 0.88rem; font-weight: 600; }
   .bankTitel { text-align: center; font-size: 0.8rem; color: #666; margin-bottom: 4px; }
+  .vvCard { background: #fffaf0; border: 2px solid #e8d48a; border-radius: 12px; padding: 12px 14px; margin-top: 16px; font-size: 0.92rem; line-height: 2; }
+  .vvTitel { font-weight: 700; margin-bottom: 4px; }
+  .vvCard mark { background: var(--goud); border-radius: 4px; padding: 0 4px; }
+  .vvTip { font-size: 0.85rem; color: #7a5a1c; }
 </style>
 </head>
 <body class="donker">
@@ -118,7 +122,9 @@
 <!-- INHOUDSPAGINA -->
 <div class="card" id="scherm-home">
   <p style="text-align:center; margin-bottom:6px; color:#555;">Kies een onderwerp:</p>
-  <button class="btn-regel btn-feest" id="btn-ww" style="margin-top:0;">⛺ Zwakke werkwoorden — feesttenten &amp; eettenten</button>
+  <button class="btn-regel btn-feest" data-set="zwak" style="margin-top:0;">⛺ Feesttenten &amp; eettenten — zwakke werkwoorden</button>
+  <button class="btn-regel btn-eet" data-set="haben" style="margin-top:10px;">➕ Zelfde oefeningen + haben &amp; sein</button>
+  <button class="btn-regel btn-beide" data-set="modaal" style="margin-top:10px;">➕➕ Zelfde oefeningen + modale werkwoorden (können, müssen, …)</button>
   <button class="btn-binnenkort" disabled>📖 Lidwoorden (der / die / das) — binnenkort</button>
   <button class="btn-binnenkort" disabled>👤 Bezittelijke voornaamwoorden — binnenkort</button>
 </div>
@@ -131,6 +137,7 @@
   <button class="btn-regel btn-beide" data-regel="beide" style="margin-top:10px;">🎪 Beide tenten door elkaar</button>
   <div class="tentwrap" id="voorbeeld-tent" style="margin-top:18px;"></div>
   <div class="tentnotitie" id="voorbeeld-notitie"></div>
+  <div id="voorkennis"></div>
 </div>
 
 <!-- SCHERM: kies oefenvorm -->
@@ -203,7 +210,15 @@ const WERKWOORDEN = [
   { inf: "reden",     stam: "red",     nl: "praten",         type: "eet" },
   { inf: "baden",     stam: "bad",     nl: "baden",          type: "eet" },
   { inf: "rechnen",   stam: "rechn",   nl: "rekenen",        type: "eet" },
-  { inf: "atmen",     stam: "atm",     nl: "ademen",         type: "eet" }
+  { inf: "atmen",     stam: "atm",     nl: "ademen",         type: "eet" },
+  { inf: "haben",     nl: "hebben",    type: "sterk", vormen: ["habe", "hast", "hat", "haben", "habt", "haben"] },
+  { inf: "sein",      nl: "zijn",      type: "sterk", vormen: ["bin", "bist", "ist", "sind", "seid", "sind"] },
+  { inf: "können",    nl: "kunnen",    type: "modaal", vormen: ["kann", "kannst", "kann", "können", "könnt", "können"] },
+  { inf: "müssen",    nl: "moeten",    type: "modaal", vormen: ["muss", "musst", "muss", "müssen", "müsst", "müssen"] },
+  { inf: "wollen",    nl: "willen",    type: "modaal", vormen: ["will", "willst", "will", "wollen", "wollt", "wollen"] },
+  { inf: "dürfen",    nl: "mogen",     type: "modaal", vormen: ["darf", "darfst", "darf", "dürfen", "dürft", "dürfen"] },
+  { inf: "sollen",    nl: "moeten",    type: "modaal", vormen: ["soll", "sollst", "soll", "sollen", "sollt", "sollen"] },
+  { inf: "mögen",     nl: "lekker vinden / lusten", type: "modaal", vormen: ["mag", "magst", "mag", "mögen", "mögt", "mögen"] }
 ];
 
 const vind = inf => WERKWOORDEN.find(w => w.inf === inf);
@@ -236,7 +251,19 @@ const ZINNEN = [
   { z: "___ du das?", ww: vind("brauchen"), p: 1, nl: "Heb jij dat nodig?" },
   { z: "___ du in Mathe?", ww: vind("rechnen"), p: 1, nl: "Reken jij bij wiskunde?" },
   { z: "___ ihr zeichnen?", ww: vind("zeichnen"), p: 4, nl: "Tekenen jullie graag?" },
-  { z: "___ du Freunde?", ww: vind("besuchen"), p: 1, nl: "Bezoek jij vrienden?" }
+  { z: "___ du Freunde?", ww: vind("besuchen"), p: 1, nl: "Bezoek jij vrienden?" },
+  { z: "Ich ___ ein neues Handy.", ww: vind("haben"), p: 0, nl: "Ik heb een nieuwe telefoon." },
+  { z: "___ du Geschwister?", ww: vind("haben"), p: 1, nl: "Heb jij broers/zussen?" },
+  { z: "Er ___ heute krank.", ww: vind("sein"), p: 2, nl: "Hij is vandaag ziek." },
+  { z: "Wir ___ müde.", ww: vind("sein"), p: 3, nl: "Wij zijn moe." },
+  { z: "___ du schwimmen?", ww: vind("können"), p: 1, nl: "Kun jij zwemmen?" },
+  { z: "Ich ___ nicht gut zeichnen.", ww: vind("können"), p: 0, nl: "Ik kan niet goed tekenen." },
+  { z: "___ du mir helfen?", ww: vind("können"), p: 1, nl: "Kun jij me helpen?" },
+  { z: "___ du heute früh aufstehen?", ww: vind("müssen"), p: 1, nl: "Moet jij vandaag vroeg opstaan?" },
+  { z: "Wir ___ leise sein.", ww: vind("sollen"), p: 3, nl: "Wij moeten stil zijn." },
+  { z: "___ du Pizza?", ww: vind("mögen"), p: 1, nl: "Lust jij pizza?" },
+  { z: "Er ___ heute nicht kommen.", ww: vind("wollen"), p: 2, nl: "Hij wil vandaag niet komen." },
+  { z: "___ ich bitte das Fenster öffnen?", ww: vind("dürfen"), p: 0, nl: "Mag ik het raam openen?" }
 ];
 
 const TEKSTEN = [
@@ -264,6 +291,18 @@ const TEKSTEN = [
       { ww: vind("machen"), p: 1 }
     ],
     bank: ["lernen", "spielen", "machen", "zeichnen", "hören", "wohnen", "sagen", "fragen"]
+  },
+  {
+    titel: "In der Schule (A1, met haben/sein/modaal)",
+    tekst: "Hallo! Ich ___ Hunger. ___ du auch Hunger? Ich ___ müde. ___ wir jetzt nach Hause gehen? ___ ich bitte das Fenster öffnen?",
+    gaps: [
+      { ww: vind("haben"), p: 0 },
+      { ww: vind("haben"), p: 1 },
+      { ww: vind("sein"), p: 0 },
+      { ww: vind("können"), p: 3 },
+      { ww: vind("dürfen"), p: 0 }
+    ],
+    bank: ["haben", "sein", "können", "dürfen", "machen", "spielen"]
   }
 ];
 
@@ -271,10 +310,12 @@ const TEKSTEN = [
 function sisStam(stam) { return /[sßz]$/.test(stam); }
 function ending(ww, p) {
   if (ww.type === "eet") return UITGANGEN_EET[p];
-  if (p === 1 && sisStam(ww.stam)) return "t";
+  if (p === 1 && ww.stam && sisStam(ww.stam)) return "t";
   return UITGANGEN_FEEST[p];
 }
-function vorm(ww, p) { return ww.stam + ending(ww, p); }
+function vorm(ww, p) { return ww.vormen ? ww.vormen[p] : ww.stam + ending(ww, p); }
+
+let set = "zwak"; // "zwak" | "haben" | "modaal"
 
 let regel = "feest";
 let mode = null;
@@ -300,8 +341,13 @@ function shuffle(arr) {
 }
 
 function pool() {
-  if (regel === "beide") return WERKWOORDEN;
-  return WERKWOORDEN.filter(w => w.type === regel);
+  let p;
+  if (regel === "feest") p = WERKWOORDEN.filter(w => w.type === "feest");
+  else if (regel === "eet") p = WERKWOORDEN.filter(w => w.type === "eet");
+  else p = WERKWOORDEN.filter(w => w.type === "feest" || w.type === "eet");
+  if (set === "haben" || set === "modaal") p = p.concat(WERKWOORDEN.filter(w => w.type === "sterk"));
+  if (set === "modaal") p = p.concat(WERKWOORDEN.filter(w => w.type === "modaal"));
+  return p;
 }
 
 function maakVragen(lijst) {
@@ -311,9 +357,11 @@ function maakVragen(lijst) {
     if (mode === "tent") {
       for (let i = 0; i < 5; i++) vragen.push({ ww: p[i % p.length], type: "tent" });
     } else if (mode === "zin") {
-      for (const z of shuffle(ZINNEN).slice(0, 10)) vragen.push({ zin: z, type: "zin" });
+      const zp = pool();
+      for (const z of shuffle(ZINNEN.filter(z => zp.includes(z.ww))).slice(0, 10)) vragen.push({ zin: z, type: "zin" });
     } else if (mode === "tekst") {
-      for (const t of shuffle(TEKSTEN)) vragen.push({ tekst: t, type: "tekst" });
+      const tp = pool();
+      for (const t of shuffle(TEKSTEN.filter(t => t.gaps.every(g => tp.includes(g.ww))))) vragen.push({ tekst: t, type: "tekst" });
     } else {
       for (let i = 0; i < 10; i++) {
         vragen.push({ ww: p[i % p.length], p: Math.floor(Math.random() * 6), type: mode });
@@ -323,6 +371,24 @@ function maakVragen(lijst) {
   huidig = 0; score = 0; streak = 0; goedCount = 0; foutGemaakt = []; foutVragen = [];
 }
 
+function rijtje(ww, hl) {
+  return "<b>" + ww.inf + "</b>: " + PERSONEN.map((p, i) =>
+    p + ' <b' + (hl.includes(i) ? ' style="background:var(--goud); border-radius:4px; padding:0 4px;"' : "") + ">" + ww.vormen[i] + "</b>").join(" · ");
+}
+
+function updateVoorkennis() {
+  const v = $("voorkennis");
+  if (set === "zwak") { v.innerHTML = ""; return; }
+  let h = '<div class="vvCard"><div class="vvTitel">📌 Voorkennis — onregelmatige werkwoorden</div>';
+  h += rijtje(vind("haben"), []) + "<br>" + rijtje(vind("sein"), []);
+  if (set === "modaal") {
+    h += '<br><span class="vvTip">💡 Let op: bij modale werkwoorden is <mark>ich</mark> hetzelfde als <mark>er/sie/es</mark> (dus geen -e bij ich!):</span><br>';
+    for (const m of ["können", "müssen", "wollen", "dürfen", "sollen", "mögen"]) h += rijtje(vind(m), [0, 2]) + "<br>";
+  }
+  h += "</div>";
+  v.innerHTML = h;
+}
+
 function toonScherm(id) {
   if (timer) { clearTimeout(timer); timer = null; }
   $("btn-volgende").classList.remove("zichtbaar");
@@ -330,6 +396,7 @@ function toonScherm(id) {
   $(id).classList.remove("hidden");
   document.body.classList.toggle("donker", id === "scherm-home" || id === "scherm-regel");
   $("btn-terug").classList.toggle("hidden", id === "scherm-home");
+  if (id === "scherm-regel") updateVoorkennis();
 }
 
 function tentHTML(type) {
@@ -371,7 +438,7 @@ function volgende() {
   $("btn-volgende").classList.remove("zichtbaar");
   huidig++;
   if (huidig >= vragen.length) {
-    const sleutel = "tenten-beste-" + regel + "-" + mode;
+    const sleutel = "tenten-beste-" + set + "-" + regel + "-" + mode;
     let beste = 0;
     try {
       beste = parseInt(localStorage.getItem(sleutel) || "0", 10);
@@ -405,6 +472,11 @@ function markeerKiesOpties(inhoud, juiste, btn) {
 
 function tipVoor(ww, p) {
   const juiste = vorm(ww, p);
+  if (ww.vormen) {
+    if (ww.type === "modaal")
+      return "💡 Tip: bij modale werkwoorden is ich hetzelfde als er/sie/es (" + ww.vormen[0] + " / " + ww.vormen[2] + ") → " + PERSONEN[p] + " " + ww.inf + " = " + juiste;
+    return "💡 Tip: " + ww.inf + " is onregelmatig → " + PERSONEN[p] + " " + ww.inf + " = " + juiste;
+  }
   if (ww.type === "feest" && p === 1 && sisStam(ww.stam))
     return "💡 Tip: " + ww.inf + " eindigt op een s-klank (-s/-z/-ß), dan krijgt du +t in plaats van +st → " + juiste;
   if (ww.type === "eet" && (p === 1 || p === 2 || p === 4))
@@ -430,10 +502,10 @@ function bijAntwoord(goed, v, tekstGoed, tekstFout, foutTekst) {
 }
 
 function fouteOpties(ww, p, juiste) {
-  const set = new Set();
-  set.add(ww.stam + UITGANGEN_FEEST[p]); // valkuil: vorm zonder extra e / met -st bij sis-stam
-  PERSONEN.forEach((_, i) => set.add(vorm(ww, i))); // alleen andere vormen van hetzelfde werkwoord
-  return shuffle([...set].filter(f => f !== juiste)).slice(0, 3);
+  const set2 = new Set();
+  if (ww.stam) set2.add(ww.stam + UITGANGEN_FEEST[p]); // valkuil: vorm zonder extra e / met -st bij sis-stam
+  PERSONEN.forEach((_, i) => set2.add(vorm(ww, i))); // alleen andere vormen van hetzelfde werkwoord
+  return shuffle([...set2].filter(f => f !== juiste)).slice(0, 3);
 }
 
 function renderVraag() {
@@ -655,7 +727,9 @@ document.querySelectorAll("#scherm-regel button[data-regel]").forEach(b => {
 document.querySelectorAll("#scherm-vorm .btn-mode").forEach(b => {
   b.onclick = () => { mode = b.dataset.mode; maakVragen(); toonScherm("scherm-oefen"); renderVraag(); };
 });
-$("btn-ww").onclick = () => toonScherm("scherm-regel");
+document.querySelectorAll("#scherm-home button[data-set]").forEach(b => {
+  b.onclick = () => { set = b.dataset.set; toonScherm("scherm-regel"); };
+});
 $("btn-wissel-regel").onclick = () => toonScherm("scherm-regel");
 $("btn-volgende").onclick = volgende;
 $("btn-opnieuw").onclick = () => { maakVragen(); toonScherm("scherm-oefen"); renderVraag(); };
