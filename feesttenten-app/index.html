@@ -117,13 +117,63 @@
   .vvRij .hl { background: var(--goud); border-radius: 5px; padding: 0 5px; }
   .vvTip { font-size: 0.88rem; color: #7a5a1c; display: block; margin: 8px 0 4px; }
   .vvCard mark { background: var(--goud); border-radius: 5px; padding: 0 5px; }
+  /* hero-header in boekomslag-stijl */
+  .hero { width: 100%; max-width: 600px; margin-bottom: 22px; }
+  .heroBand { position: relative; border-radius: 20px 20px 0 0; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,0.35); }
+  .heroBand svg { display: block; width: 100%; height: 120px; }
+  .heroFlags { display: flex; align-items: center; gap: 8px; background: #1b2340; color: #fff; padding: 8px 16px; font-weight: 700; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; }
+  .fvlag { font-size: 1.15rem; }
+  .fpijl { color: var(--goud); }
+  .heroKicker { margin-left: auto; }
+  .badge { position: absolute; right: 14px; top: 34px; width: 62px; height: 62px; border-radius: 50%; background: #1b2340; border: 3px solid #fff; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .hero h1 { font-size: 3rem; font-weight: 800; line-height: 1.02; text-align: left; margin: 18px 4px 0; letter-spacing: 1px; }
+  .accentlijn { width: 120px; height: 5px; background: var(--goud); border-radius: 3px; margin: 12px 4px 10px; }
+  .hero .subtitle { text-align: left; margin: 0 4px 0; }
+  body.donker .hero h1 { color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,0.6); }
+  body.donker .hero .subtitle { color: #e8e8e8; }
+  body:not(.donker) .heroBand, body:not(.donker) .accentlijn { display: none; }
+  body:not(.donker) .hero h1 { font-size: 1.5rem; color: var(--zwart); text-shadow: none; }
+  body:not(.donker) .hero .subtitle { color: #555; text-align: center; margin-bottom: 20px; }
+  body:not(.donker) .hero { margin-bottom: 0; }
+  .feats { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 12px 14px; }
+  .feats div { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; color: #fff; font-size: 0.78rem; font-weight: 600; }
+  .featIco { font-size: 1.4rem; }
 </style>
 </head>
 <body class="donker">
 <div class="vlag"></div>
 
-<h1>🇩🇪 Duits Trainer</h1>
-<p class="subtitle">Grammatica-oefeningen voor mavo 2</p>
+<header class="hero">
+  <div class="heroBand">
+    <svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#23233a"/><stop offset=".55" stop-color="#7a1f1f"/><stop offset="1" stop-color="#e0a030"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="120" fill="url(#sky)"/>
+      <circle cx="470" cy="34" r="15" fill="#ffd633" opacity="0.9"/>
+      <g fill="#0e0e16">
+        <rect x="0" y="70" width="60" height="50"/><rect x="66" y="55" width="44" height="65"/>
+        <rect x="116" y="78" width="70" height="42"/><rect x="192" y="60" width="36" height="60"/>
+        <rect x="234" y="82" width="52" height="38"/>
+        <rect x="330" y="74" width="46" height="46"/><rect x="382" y="58" width="40" height="62"/>
+        <rect x="428" y="80" width="34" height="40"/><rect x="540" y="66" width="60" height="54"/>
+        <rect x="293" y="34" width="14" height="86"/><circle cx="300" cy="30" r="13"/>
+        <rect x="297" y="4" width="6" height="18"/>
+        <rect x="150" y="88" width="70" height="32"/>
+        <rect x="156" y="76" width="8" height="44"/><rect x="168" y="76" width="8" height="44"/>
+        <rect x="180" y="76" width="8" height="44"/><rect x="192" y="76" width="8" height="44"/>
+        <rect x="204" y="76" width="8" height="44"/>
+      </g>
+    </svg>
+    <div class="heroFlags"><span class="fvlag">🇳🇱</span><span class="fpijl">→</span><span class="fvlag">🇩🇪</span><span class="heroKicker">Duits voor mavo 2</span></div>
+    <div class="badge"><span>A1·A2</span></div>
+  </div>
+  <h1>DUITS<br>TRAINER</h1>
+  <div class="accentlijn"></div>
+  <p class="subtitle">Grammatica-oefeningen — feesttenten &amp; eettenten</p>
+</header>
 
 <!-- INHOUDSPAGINA -->
 <div class="card" id="scherm-home">
@@ -133,6 +183,11 @@
   <button class="btn-regel btn-beide" data-set="modaal" style="margin-top:10px;">➕➕ Zelfde oefeningen + modale werkwoorden (können, müssen, …)</button>
   <button class="btn-binnenkort" disabled>📖 Lidwoorden (der / die / das) — binnenkort</button>
   <button class="btn-binnenkort" disabled>👤 Bezittelijke voornaamwoorden — binnenkort</button>
+  <div class="feats">
+    <div><span class="featIco">⛺</span><span>5 oefenvormen</span></div>
+    <div><span class="featIco">💡</span><span>directe tips</span></div>
+    <div><span class="featIco">🏆</span><span>score bewaard</span></div>
+  </div>
   <p class="dach">🇩🇪 🇦🇹 🇨🇭 — Duits is de taal van Duitsland, Oostenrijk én Zwitserland</p>
 </div>
 
