@@ -16,101 +16,107 @@
     background: var(--papier);
     min-height: 100vh; color: var(--ink);
     display: flex; flex-direction: column; align-items: center;
-    padding: 30px 12px 48px;
+    padding: 34px 14px 56px;
   }
   .vlag {
-    position: fixed; top: 0; left: 0; right: 0; height: 14px; z-index: 10;
+    position: fixed; top: 0; left: 0; right: 0; height: 18px; z-index: 10;
     background: linear-gradient(180deg, #000 0 33.4%, var(--rood) 33.4% 66.7%, var(--goud) 66.7% 100%);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
   }
-  h1 { color: var(--zwart); font-size: 1.6rem; margin-bottom: 4px; text-align: center; }
-  .subtitle { color: #555; margin-bottom: 20px; text-align: center; font-size: 0.95rem; }
+  h1 { color: var(--zwart); font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; text-align: center; letter-spacing: 0.5px; }
+  .subtitle { color: #555; margin-bottom: 24px; text-align: center; font-size: 1rem; }
   .card {
-    background: #fff; border: 2px solid #e5e0d5; border-radius: 16px; padding: 24px;
-    width: 100%; max-width: 560px; box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    background: #fff; border-radius: 20px; padding: 28px;
+    width: 100%; max-width: 600px; box-shadow: 0 14px 40px rgba(0,0,0,0.12);
   }
   .hidden { display: none; }
-  button { font: inherit; cursor: pointer; border: none; border-radius: 10px; padding: 12px 18px; transition: transform .08s, filter .15s; }
-  button:hover { filter: brightness(1.05); }
-  button:active { transform: scale(0.97); }
-  .btn-regel { font-weight: 600; width: 100%; font-size: 1.05rem; margin-top: 10px; }
-  .btn-feest { background: var(--rood); color: #fff; }
-  .btn-eet { background: var(--goud); color: var(--zwart); }
-  .btn-beide { background: linear-gradient(90deg, var(--rood) 50%, var(--goud) 50%); color: var(--zwart); font-weight: 700; }
+  button { font: inherit; cursor: pointer; border: none; border-radius: 14px; padding: 14px 20px; transition: transform .12s, filter .15s, box-shadow .15s; }
+  button:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
+  button:active { transform: scale(0.98); }
+  .btn-regel { font-weight: 700; width: 100%; font-size: 1.05rem; margin-top: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .btn-feest { background: linear-gradient(180deg, #e60000, var(--rood)); color: #fff; }
+  .btn-eet { background: linear-gradient(180deg, #ffd633, var(--goud)); color: var(--zwart); }
+  .btn-beide { background: linear-gradient(90deg, var(--rood), #ff8800 55%, var(--goud)); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.55); }
   .btn-mode {
     display: block; width: 100%; text-align: left; background: #fff; color: var(--ink);
-    border: 2px solid #d8d2c4; margin-top: 10px; padding: 14px 16px;
+    border: 2px solid #e5e0d5; margin-top: 12px; padding: 16px 18px; border-radius: 14px;
   }
   .btn-mode:hover { border-color: var(--zwart); }
-  .btn-mode b { display: block; font-size: 1.02rem; }
-  .btn-mode span { font-size: 0.85rem; color: #666; }
-  .scorebar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-weight: 600; color: #444; font-size: 0.95rem; }
+  .btn-mode b { display: block; font-size: 1.05rem; }
+  .btn-mode span { font-size: 0.88rem; color: #666; }
+  .scorebar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-weight: 700; color: #444; font-size: 0.95rem; }
   .streak { color: var(--rood); }
-  .vraag { font-size: 1.15rem; margin-bottom: 6px; text-align: center; }
+  .vraag { font-size: 1.2rem; margin-bottom: 6px; text-align: center; }
   .vraag .werkwoord { color: var(--rood); font-weight: 700; }
-  .zin { font-size: 1.35rem; text-align: center; margin-bottom: 4px; font-weight: 600; }
+  .zin { font-size: 1.4rem; text-align: center; margin-bottom: 4px; font-weight: 700; }
   .zin .gat { color: var(--rood); }
   .persoon { text-align: center; font-size: 0.95rem; color: #666; margin-bottom: 18px; }
-  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .opt { background: #fff; border: 2px solid #d8d2c4; border-radius: 10px; padding: 14px; font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opt { background: #fff; border: 2px solid #e5e0d5; border-radius: 14px; padding: 16px; font-size: 1.3rem; font-weight: 700; color: var(--ink); }
   .opt.correct { background: #d9f5e5; border-color: var(--goed); color: var(--goed); }
   .opt.wrong { background: #fde3e4; border-color: var(--fout); color: var(--fout); }
   .opt:disabled { cursor: default; }
   input[type="text"] {
     width: 100%; font: inherit; font-size: 1.2rem; text-align: center;
-    padding: 12px; border: 2px solid #d8d2c4; border-radius: 10px; margin-bottom: 10px; color: var(--ink);
+    padding: 13px; border: 2px solid #e5e0d5; border-radius: 12px; margin-bottom: 12px; color: var(--ink);
   }
   input[type="text"]:focus { outline: none; border-color: var(--zwart); }
   .umlaut-rij { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
-  .umlaut-rij button { background: var(--zwart); color: var(--goud); width: 44px; padding: 8px 0; font-weight: 700; font-size: 1.05rem; }
-  .feedback { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 0.95rem; display: none; }
+  .umlaut-rij button { background: var(--zwart); color: var(--goud); width: 46px; padding: 9px 0; font-weight: 700; font-size: 1.05rem; border-radius: 10px; }
+  .feedback { margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 0.98rem; display: none; line-height: 1.5; }
   .feedback.goed { display: block; background: #d9f5e5; color: #1c7a4a; }
   .feedback.fout { display: block; background: #fde3e4; color: #a12a2e; }
-  #btn-volgende { display: none; margin-top: 12px; background: var(--zwart); color: #fff; width: 100%; font-weight: 600; }
+  #btn-volgende { display: none; margin-top: 14px; background: var(--zwart); color: #fff; width: 100%; font-weight: 700; border-radius: 12px; }
   #btn-volgende.zichtbaar { display: block; }
-  .tent-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .tent-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
   .tent-row label { width: 110px; font-size: 0.9rem; color: #666; text-align: right; }
-  .tent-row input { margin: 0; font-size: 1.05rem; padding: 8px; }
+  .tent-row input { margin: 0; font-size: 1.05rem; padding: 9px; }
   .tent-row input.goed { border-color: var(--goed); background: #eafaf1; }
   .tent-row input.fout { border-color: var(--fout); background: #fdecec; }
-  .btn-check { background: var(--zwart); color: #fff; width: 100%; font-weight: 600; }
+  .btn-check { background: var(--zwart); color: #fff; width: 100%; font-weight: 700; border-radius: 12px; }
   /* tent-vormig plaatje */
-  .tentwrap { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 0 auto 10px; width: fit-content; }
+  .tentwrap { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; margin: 0 auto 12px; width: fit-content; }
   .tent {
-    position: relative; width: 220px; height: 150px;
+    position: relative; width: 250px; height: 165px;
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
-  .tent.rood { background: var(--rood); }
-  .tent.goud { background: var(--goud); }
-  .tent span { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 1.05rem; text-align: center; line-height: 1.1; }
+  .tent.rood { background: linear-gradient(180deg, #e60000, var(--rood)); }
+  .tent.goud { background: linear-gradient(180deg, #ffd633, var(--goud)); }
+  .tent span { position: absolute; transform: translate(-50%, -50%); font-weight: 800; font-size: 0.98rem; text-align: center; line-height: 1.15; white-space: nowrap; }
   .tent.rood span { color: #fff; }
   .tent.goud span { color: var(--zwart); }
-  .tent span i { display: block; font-style: normal; font-size: 0.62rem; font-weight: 400; }
-  .tentnotitie { text-align: center; font-size: 0.82rem; color: #666; margin-bottom: 14px; }
+  .tent span i { display: block; font-style: normal; font-size: 0.6rem; font-weight: 600; }
+  .tentnotitie { text-align: center; font-size: 0.85rem; color: #666; margin-bottom: 14px; line-height: 1.5; }
   .einde { text-align: center; }
-  .einde .stats { font-size: 1.1rem; margin: 12px 0 18px; color: #444; }
-  .foutlijst { text-align: left; font-size: 0.92rem; margin: 10px 0 16px; padding-left: 20px; color: #444; }
-  .btn-primary { background: var(--rood); color: #fff; font-weight: 600; width: 100%; font-size: 1.05rem; }
-  .btn-secondary { background: #fff; color: var(--ink); border: 2px solid var(--zwart); width: 100%; margin-top: 10px; font-weight: 600; }
-  .terug { background: none; color: #555; font-size: 0.85rem; margin-top: 18px; text-decoration: underline; }
-  .menu-klein { display: flex; gap: 10px; margin-top: 14px; }
-  .menu-klein button { flex: 1; background: #fff; border: 2px solid #d8d2c4; color: var(--ink); font-weight: 600; font-size: 0.9rem; }
-  body.donker { background: linear-gradient(165deg, #000 0%, #000 35%, #b00000 70%, #b8860b 100%); }
-  body.donker h1 { color: var(--goud); text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+  .einde .stats { font-size: 1.1rem; margin: 14px 0 20px; color: #444; line-height: 1.6; }
+  .foutlijst { text-align: left; font-size: 0.92rem; margin: 12px 0 18px; padding-left: 22px; color: #444; line-height: 1.7; }
+  .btn-primary { background: linear-gradient(180deg, #e60000, var(--rood)); color: #fff; font-weight: 700; width: 100%; font-size: 1.05rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .btn-secondary { background: #fff; color: var(--ink); border: 2px solid var(--zwart); width: 100%; margin-top: 12px; font-weight: 700; }
+  .terug { background: none; color: #555; font-size: 0.88rem; margin-top: 20px; text-decoration: underline; }
+  .menu-klein { display: flex; gap: 10px; margin-top: 16px; }
+  .menu-klein button { flex: 1; background: #fff; border: 2px solid #e5e0d5; color: var(--ink); font-weight: 700; font-size: 0.92rem; border-radius: 10px; }
+  body.donker { background: radial-gradient(1200px 600px at 50% -10%, #3a0d0d 0%, #000 55%), #000; }
+  body.donker h1 { color: var(--goud); text-shadow: 0 2px 8px rgba(0,0,0,0.7); }
   body.donker .subtitle { color: #f2f2f2; }
   body.donker .terug { color: #f2f2f2; }
-  .btn-binnenkort { background: #fff; color: #999; border: 2px dashed #d8d2c4; width: 100%; margin-top: 10px; font-weight: 600; cursor: default; font-size: 0.95rem; }
-  .tekst { font-size: 1.08rem; line-height: 2.4; margin-bottom: 12px; }
-  .tekstTitel { text-align: center; font-weight: 700; margin-bottom: 8px; }
-  .gatinput { display: inline-block; width: 120px; font: inherit; font-size: 1rem; text-align: center; padding: 4px 6px; border: 2px solid #d8d2c4; border-radius: 8px; margin: 0 2px; vertical-align: middle; }
+  .btn-binnenkort { background: #fff; color: #999; border: 2px dashed #d8d2c4; width: 100%; margin-top: 12px; font-weight: 600; cursor: default; font-size: 0.95rem; box-shadow: none; }
+  .dach { color: #fff; opacity: 0.85; font-size: 0.8rem; text-align: center; margin-top: 18px; }
+  .tekst { font-size: 1.1rem; line-height: 2.5; margin-bottom: 14px; }
+  .tekstTitel { text-align: center; font-weight: 800; margin-bottom: 10px; font-size: 1.1rem; }
+  .gatinput { display: inline-block; width: 120px; font: inherit; font-size: 1rem; text-align: center; padding: 5px 6px; border: 2px solid #e5e0d5; border-radius: 10px; margin: 0 2px; vertical-align: middle; }
   .gatinput.goed { border-color: var(--goed); background: #eafaf1; }
   .gatinput.fout { border-color: var(--fout); background: #fdecec; }
-  .bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; }
-  .bank span { background: #fff; border: 2px solid #d8d2c4; border-radius: 20px; padding: 3px 12px; font-size: 0.88rem; font-weight: 600; }
-  .bankTitel { text-align: center; font-size: 0.8rem; color: #666; margin-bottom: 4px; }
-  .vvCard { background: #fffaf0; border: 2px solid #e8d48a; border-radius: 12px; padding: 12px 14px; margin-top: 16px; font-size: 0.92rem; line-height: 2; }
-  .vvTitel { font-weight: 700; margin-bottom: 4px; }
-  .vvCard mark { background: var(--goud); border-radius: 4px; padding: 0 4px; }
-  .vvTip { font-size: 0.85rem; color: #7a5a1c; }
+  .bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; }
+  .bank span { background: #fff; border: 2px solid #e5e0d5; border-radius: 20px; padding: 4px 14px; font-size: 0.9rem; font-weight: 700; }
+  .bankTitel { text-align: center; font-size: 0.82rem; color: #666; margin-bottom: 6px; font-weight: 600; }
+  .vvCard { background: #fffaf0; border: 2px solid #ecd9a0; border-radius: 16px; padding: 16px 18px; margin-top: 18px; font-size: 0.95rem; }
+  .vvTitel { font-weight: 800; margin-bottom: 8px; font-size: 1rem; }
+  .vvRij { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 4px 0; border-bottom: 1px dashed #eee0bd; }
+  .vvRij:last-child { border-bottom: none; }
+  .vvInf { min-width: 86px; }
+  .vvRij .hl { background: var(--goud); border-radius: 5px; padding: 0 5px; }
+  .vvTip { font-size: 0.88rem; color: #7a5a1c; display: block; margin: 8px 0 4px; }
+  .vvCard mark { background: var(--goud); border-radius: 5px; padding: 0 5px; }
 </style>
 </head>
 <body class="donker">
@@ -127,6 +133,7 @@
   <button class="btn-regel btn-beide" data-set="modaal" style="margin-top:10px;">➕➕ Zelfde oefeningen + modale werkwoorden (können, müssen, …)</button>
   <button class="btn-binnenkort" disabled>📖 Lidwoorden (der / die / das) — binnenkort</button>
   <button class="btn-binnenkort" disabled>👤 Bezittelijke voornaamwoorden — binnenkort</button>
+  <p class="dach">🇩🇪 🇦🇹 🇨🇭 — Duits is de taal van Duitsland, Oostenrijk én Zwitserland</p>
 </div>
 
 <!-- STARTSCHERM: kies regel -->
@@ -372,18 +379,18 @@ function maakVragen(lijst) {
 }
 
 function rijtje(ww, hl) {
-  return "<b>" + ww.inf + "</b>: " + PERSONEN.map((p, i) =>
-    p + ' <b' + (hl.includes(i) ? ' style="background:var(--goud); border-radius:4px; padding:0 4px;"' : "") + ">" + ww.vormen[i] + "</b>").join(" · ");
+  return '<div class="vvRij"><b class="vvInf">' + ww.inf + "</b>" + PERSONEN.map((p, i) =>
+    '<span>' + p + ' <b' + (hl.includes(i) ? ' class="hl"' : "") + ">" + ww.vormen[i] + "</b></span>").join("") + "</div>";
 }
 
 function updateVoorkennis() {
   const v = $("voorkennis");
   if (set === "zwak") { v.innerHTML = ""; return; }
   let h = '<div class="vvCard"><div class="vvTitel">📌 Voorkennis — onregelmatige werkwoorden</div>';
-  h += rijtje(vind("haben"), []) + "<br>" + rijtje(vind("sein"), []);
+  h += rijtje(vind("haben"), []) + rijtje(vind("sein"), []);
   if (set === "modaal") {
-    h += '<br><span class="vvTip">💡 Let op: bij modale werkwoorden is <mark>ich</mark> hetzelfde als <mark>er/sie/es</mark> (dus geen -e bij ich!):</span><br>';
-    for (const m of ["können", "müssen", "wollen", "dürfen", "sollen", "mögen"]) h += rijtje(vind(m), [0, 2]) + "<br>";
+    h += '<span class="vvTip">💡 Let op: bij modale werkwoorden is <mark>ich</mark> hetzelfde als <mark>er/sie/es</mark> (dus geen -e bij ich!):</span>';
+    for (const m of ["können", "müssen", "wollen", "dürfen", "sollen", "mögen"]) h += rijtje(vind(m), [0, 2]);
   }
   h += "</div>";
   v.innerHTML = h;
@@ -405,7 +412,7 @@ function tentHTML(type) {
     : UITGANGEN_FEEST.map(x => "-" + x);
   const kleur = type === "eet" ? "goud" : "rood";
   const pos = [
-    [20, 50, 1], [46, 36, 2], [46, 64, 3], [80, 20, 0], [80, 50, 4], [80, 80, 5]
+    [30, 50, 1], [53, 38, 2], [53, 62, 3], [84, 27, 0], [84, 50, 4], [84, 73, 5]
   ];
   return '<div class="tent ' + kleur + '">' +
     pos.map(([top, left, i]) =>
